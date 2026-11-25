@@ -7,6 +7,7 @@
 # Interfaz Valystria 13
 # Interfaz Valystria 14
 # Interfaz Valystria 15
+# Interfaz Valystria 16
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -388,36 +389,90 @@ function Get-LauncherPython {
     }
     return $python
 }
+$launchLabel = Add-Label '' 477 10 24
+$launchLabel.Left = 38
+$launchBar = New-Object Windows.Forms.Panel
+$launchBar.SetBounds(38,506,320,7)
+$launchBar.BackColor = [Drawing.ColorTranslator]::FromHtml('#441b28')
+$launchFill = New-Object Windows.Forms.Panel
+$launchFill.BackColor = [Drawing.ColorTranslator]::FromHtml('#fc5269')
+$launchFill.Height = $launchBar.Height
+$launchBar.Controls.Add($launchFill)
+$launchBar.AccessibleName = 'Preparación de Minecraft'
+$form.Controls.Add($launchBar)
+$launchBar.Visible = $launchLabel.Visible = $false
+$launchStages = @('Comprobando el modpack…','Preparando Python…','Comprobando dependencias…','Preparando Minecraft y Java…','Comprobando Forge…','Abriendo Minecraft…')
+function Show-LaunchStage([int]$stage) {
+    $launchLabel.Text = $launchStages[$stage]
+    $launchFill.Width = [int]($launchBar.Width * ($stage + 1) / $launchStages.Count)
+    $launchLabel.Visible = $launchBar.Visible = $true
+    $launchBar.Refresh()
+    $launchLabel.Refresh()
+}
+$workerCode = {
+    param($settingsDir,$pythonFunction,$engine,$resultFile,$progress)
+    $ErrorActionPreference = 'Stop'
+    Set-Item Function:Get-LauncherPython ([scriptblock]::Create($pythonFunction))
+    $python = Get-LauncherPython
+    $progress.Stage = 2
+    & $python -m pip install --disable-pip-version-check 'minecraft-launcher-lib==8.0' 'keyring>=25,<26' | Out-Null
+    if ($LASTEXITCODE) { throw 'No se pudieron preparar las dependencias de Python.' }
+    $env:VALYSTRIA_HOME = $settingsDir
+    $env:VALYSTRIA_RESULT = $resultFile
+    $progress.Stage = 3
+    $engine | & $python - | ForEach-Object {
+        if ($_ -eq 'VALYSTRIA_FORGE') { $progress.Stage = 4 }
+        if ($_ -eq 'VALYSTRIA_OPEN') { $progress.Stage = 5 }
+    }
+    if ($LASTEXITCODE) {
+        if (Test-Path $resultFile) { throw (Get-Content $resultFile -Raw -Encoding UTF8) }
+        throw 'Error al iniciar Minecraft.'
+    }
+}
+$launchTimer = New-Object Windows.Forms.Timer
+$launchTimer.Interval = 100
+$launchTimer.Add_Tick({
+    Show-LaunchStage $launchProgress.Stage
+    if (!$launchTask.IsCompleted) { return }
+    $launchTimer.Stop()
+    try {
+        [void]$launchWorker.EndInvoke($launchTask)
+        if ($launchWorker.HadErrors -and $launchWorker.Streams.Error.Count) { throw $launchWorker.Streams.Error[0] }
+        $form.Close()
+    } catch {
+        Select-LauncherTab 'Inicio'
+        $status.Text = $_.Exception.GetBaseException().Message
+    } finally {
+        $launchWorker.Dispose()
+        $launchLabel.Visible = $launchBar.Visible = $false
+        $play.Enabled = $true
+        if ([IO.File]::Exists($launchResult)) { [IO.File]::Delete($launchResult) }
+    }
+})
 $play = Add-Button 'JUGAR' 38 426 208 {
     $play.Enabled = $false
     try {
-        if (!$script:packReady) { Sync-Pack; $script:packReady = $true }
         $config.forge = '47.4.28'
         $config.local = $true
         $config.nombre = $nameBox.Text.Trim()
-        if ($config.local -and $config.nombre -notmatch '^[A-Za-z0-9_]{3,16}$') {
-            throw 'Usa un nombre de 3 a 16 caracteres con letras, numeros o guion bajo.'
-        }
-        $config | ConvertTo-Json | Set-Content $settingsFile -Encoding UTF8
+        if ($config.nombre -notmatch '^[A-Za-z0-9_]{3,16}$') { throw 'Usa un nombre de 3 a 16 caracteres con letras, numeros o guion bajo.' }
         Select-LauncherTab 'Inicio'
-        $status.Text = 'Preparando el juego. El primer inicio puede tardar varios minutos.'
-        $form.Refresh()
-        $python = Get-LauncherPython
-        & $python -m pip install --disable-pip-version-check 'minecraft-launcher-lib==8.0' 'keyring>=25,<26'
-        if ($LASTEXITCODE) { throw 'No se pudieron preparar las dependencias de Python.' }
-        $env:VALYSTRIA_HOME = $settingsDir
-        $resultFile = Join-Path $settingsDir ('inicio-' + [guid]::NewGuid() + '.txt')
-        $env:VALYSTRIA_RESULT = $resultFile
-        $engine | & $python -
-        if ($LASTEXITCODE) {
-            if (Test-Path $resultFile) { throw (Get-Content $resultFile -Raw -Encoding UTF8) }
-            throw 'Error al iniciar Minecraft.'
-        }
-        $form.Close()
-    } catch { Select-LauncherTab 'Inicio'; $status.Text = $_.Exception.Message } finally {
-        if ($resultFile -and (Test-Path $resultFile)) { Remove-Item -LiteralPath $resultFile }
+        Show-LaunchStage 0
+        if (!$script:packReady) { Sync-Pack; $script:packReady = $true }
+        $config | ConvertTo-Json | Set-Content $settingsFile -Encoding UTF8
+        $status.Text = ''
+        Show-LaunchStage 1
+        $script:launchProgress = [hashtable]::Synchronized(@{Stage=1})
+        $script:launchResult = Join-Path $settingsDir ('inicio-' + [guid]::NewGuid() + '.txt')
+        $script:launchWorker = [PowerShell]::Create()
+        [void]$launchWorker.AddScript($workerCode.ToString()).AddArgument($settingsDir).AddArgument(${function:Get-LauncherPython}.ToString()).AddArgument($engine).AddArgument($launchResult).AddArgument($launchProgress)
+        $script:launchTask = $launchWorker.BeginInvoke()
+        $launchTimer.Start()
+    } catch {
+        Select-LauncherTab 'Inicio'
+        $status.Text = $_.Exception.Message
+        $launchLabel.Visible = $launchBar.Visible = $false
         $play.Enabled = $true
-
     }
 }
 $engine = @"
@@ -477,6 +532,7 @@ def start():
     java = mc.runtime.get_executable_path("java-runtime-gamma", str(runtime))
     if not java:
         raise RuntimeError("No se pudo preparar Java 17 para Minecraft.")
+    print("VALYSTRIA_FORGE", flush=True)
     forge = version + "-" + config["forge"]
     version = mc.forge.forge_to_installed_version(forge)
     if not (runtime / "versions" / version / (version + ".json")).is_file():
@@ -490,6 +546,7 @@ def start():
         (home / "perfil-premium.txt").write_text(user["name"], encoding="utf-8")
     options = dict(username=user["name"], uuid=user["id"], token=user["access_token"],
                    gameDirectory=str(game), executablePath=java, launcherName="Valystria")
+    print("VALYSTRIA_OPEN", flush=True)
     command = mc.command.get_minecraft_command(version, str(runtime), options)
     with (home / "minecraft.log").open("wb") as log:
         subprocess.Popen(command, cwd=game, stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -599,6 +656,7 @@ try { [void]$form.ShowDialog() } finally { $watcher.Dispose() }
 $skinDelay.Dispose();$fonts.Dispose();$ambient.Dispose()
 $rain.Image = $null
 
+$launchTimer.Dispose()
 $timer.Dispose()
 $form.Dispose()
 $canvas.Dispose()
