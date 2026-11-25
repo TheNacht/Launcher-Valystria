@@ -8,6 +8,9 @@
 # Interfaz Valystria 14
 # Interfaz Valystria 15
 # Interfaz Valystria 16
+# Interfaz Valystria 17
+# Interfaz Valystria 18
+# Interfaz Valystria 19
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -46,7 +49,7 @@ function Get-InterfaceResource([string]$name) {
     } finally { if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) } }
 }
 $settingsFile = Join-Path $settingsDir 'juego.json'
-$config = @{ carpeta=''; forge=''; cliente=''; local=$false; nombre='' }
+$config = @{ carpeta=''; forge=''; cliente=''; local=$false; nombre=''; ramGB=2 }
 if (Test-Path $settingsFile) {
     $saved = Get-Content $settingsFile -Raw | ConvertFrom-Json
     foreach ($key in @($config.Keys)) { $config[$key] = $saved.$key }
@@ -341,7 +344,94 @@ $notes.SetBounds(619,184,281,205)
 $notes.Visible = $false
 $homeInfo = Add-Label "Minecraft Java Edition`r`nMinecraft 1.20.1 · Forge 47.4.28`r`n`r`nPuedes cambiar tu nombre en Cuenta y consultar los cambios en Notas de parche." 183 13 155
 $homeInfo.SetBounds(619,184,281,171)
+# Reserve memory for Windows. Older installations have no ramGB setting.
+$physicalGB = [Math]::Floor((New-Object Microsoft.VisualBasic.Devices.ComputerInfo).TotalPhysicalMemory / 1GB)
+$ramLimit = [Math]::Max(1,$physicalGB - 1)
+$memoryGB = 2
+if ([int]::TryParse([string]$config.ramGB,[ref]$memoryGB) -eq $false) { $memoryGB = 2 }
+$config.ramGB = [Math]::Max(1,[Math]::Min($ramLimit,$memoryGB))
+$ramLabel = Add-Label 'Memoria máxima para Minecraft (GB)' 184 12 56
+$ramLabel.SetBounds(619,184,281,53)
+$ramInput = New-Object Windows.Forms.Button
+$ramInput.SetBounds(619,232,281,46)
+$ramInput.FlatStyle = 'Flat'
+$ramInput.FlatAppearance.BorderColor = [Drawing.ColorTranslator]::FromHtml('#974258')
+$ramInput.FlatAppearance.MouseOverBackColor = [Drawing.ColorTranslator]::FromHtml('#492031')
+$ramInput.BackColor = [Drawing.ColorTranslator]::FromHtml('#30141e')
+$ramInput.ForeColor = [Drawing.Color]::MistyRose
+$ramInput.Font = New-Object Drawing.Font('Segoe UI Semibold',13)
+$ramInput.TextAlign = 'MiddleLeft'
+$ramInput.Padding = New-Object Windows.Forms.Padding(14,0,0,0)
+$ramInput.Cursor = [Windows.Forms.Cursors]::Hand
+$ramInput.Text = "$($config.ramGB) GB"
+$ramInput.AccessibleDescription = 'Seleccionar la memoria máxima de Minecraft'
+$ramInput.Add_Paint({
+    param($sender,$ev)
+    $ev.Graphics.SmoothingMode = 'AntiAlias'
+    $pen = New-Object Drawing.Pen([Drawing.Color]::LightSalmon,2)
+    try {
+        $ev.Graphics.DrawLines($pen,[Drawing.Point[]]@([Drawing.Point]::new(249,20),[Drawing.Point]::new(254,25),[Drawing.Point]::new(259,20)))
+    } finally { $pen.Dispose() }
+})
+$form.Controls.Add($ramInput)
+$ramList = New-Object Windows.Forms.ListBox
+$ramList.BorderStyle = 'None'
+$ramList.DrawMode = 'OwnerDrawFixed'
+$ramList.ItemHeight = 32
+$ramList.Font = $ramInput.Font
+$ramList.BackColor = [Drawing.ColorTranslator]::FromHtml('#231018')
+$ramList.AccessibleName = 'Memoria disponible en GB'
+foreach ($gb in 1..([int]$ramLimit)) { [void]$ramList.Items.Add("$gb GB") }
+$ramList.Size = [Drawing.Size]::new(279,32*[Math]::Min(5,$ramList.Items.Count))
+$ramList.Add_DrawItem({
+    param($sender,$ev)
+    if ($ev.Index -lt 0) { return }
+    $selected = ($ev.State -band [Windows.Forms.DrawItemState]::Selected) -ne 0
+    $background = if ($selected) { [Drawing.ColorTranslator]::FromHtml('#652338') } else { $sender.BackColor }
+    $brush = [Drawing.SolidBrush]::new($background)
+    try { $ev.Graphics.FillRectangle($brush,$ev.Bounds) } finally { $brush.Dispose() }
+    $bounds = $ev.Bounds
+    $bounds.X += 16
+    [Windows.Forms.TextRenderer]::DrawText($ev.Graphics,[string]$sender.Items[$ev.Index],$sender.Font,$bounds,[Drawing.Color]::MistyRose,([Windows.Forms.TextFormatFlags]::Left -bor [Windows.Forms.TextFormatFlags]::VerticalCenter))
+})
+$ramList.Location = [Drawing.Point]::new($ramInput.Left,$ramInput.Bottom+3)
+$ramList.Width = $ramInput.Width
+$ramList.Visible = $false
+$form.Controls.Add($ramList)
+function Close-RamList {
+    $ramList.Visible = $false
+    $ramHint.Visible = $ramInput.Visible
+}
+$ramInput.Add_Click({
+    if ($ramList.Visible) { Close-RamList; return }
+    $ramHint.Visible = $false
+    $ramList.SelectedIndex = [int]$config.ramGB - 1
+    $ramList.Visible = $true
+    $ramList.BringToFront()
+    [void]$ramList.Focus()
+})
+$ramList.Add_Leave({ if (!$ramInput.Focused) { Close-RamList } })
+function Confirm-RamSelection {
+    if ($ramList.SelectedIndex -ge 0) {
+        $config.ramGB = $ramList.SelectedIndex + 1
+        $ramInput.Text = "$($config.ramGB) GB"
+    }
+    Close-RamList
+    [void]$ramInput.Focus()
+}
+$ramList.Add_MouseClick({param($sender,$ev)
+    if ($ev.Button -eq 'Left' -and $sender.IndexFromPoint($ev.Location) -ge 0) { Confirm-RamSelection }
+})
+$ramList.Add_KeyDown({param($sender,$ev)
+    if ($ev.KeyCode -eq 'Enter') { $ev.SuppressKeyPress = $true; Confirm-RamSelection }
+    if ($ev.KeyCode -eq 'Escape') { $ev.SuppressKeyPress = $true; Close-RamList; [void]$ramInput.Focus() }
+})
+
+$ramHint = Add-Label 'Se aplica al iniciar Minecraft.' 298 11 60
+$ramHint.SetBounds(619,298,281,60)
 function Select-LauncherTab([string]$page) {
+    $ramInput.Visible = $ramLabel.Visible = $ramHint.Visible = ($page -eq 'Ajustes')
+    $ramList.Visible = $false
     $isAccount = $page -eq 'Cuenta'
     $homeInfo.Visible = $page -eq 'Inicio'
         $notes.Visible = $page -eq 'Notas de parche'
@@ -352,7 +442,7 @@ function Select-LauncherTab([string]$page) {
     $accountTitle.AccessibleName = if ($isAccount) {'CUENTA DE JUGADOR'} else {$page.ToUpperInvariant()}
     $nameLabel.Visible = $isAccount
     $nameFrame.Visible = $isAccount
-    foreach ($tab in $tabHome,$tabAccount,$tabNotes) {
+    foreach ($tab in $tabHome,$tabAccount,$tabNotes,$tabSettings) {
         $tab.Font = if ($tab.Text -eq $page) {$tabBold} else {$tabRegular}
     }
 }
@@ -361,7 +451,8 @@ $tabBold = New-Object Drawing.Font('Segoe UI',10,[Drawing.FontStyle]::Bold)
 $tabHome = Add-Button 'Inicio' 213 15 74 { Select-LauncherTab 'Inicio' }
 $tabAccount = Add-Button 'Cuenta' 292 15 85 { Select-LauncherTab 'Cuenta' }
 $tabNotes = Add-Button 'Notas de parche' 382 15 145 { Select-LauncherTab 'Notas de parche' }
-foreach ($tabButton in $tabHome,$tabAccount,$tabNotes) {
+$tabSettings = Add-Button 'Ajustes' 532 15 90 { Select-LauncherTab 'Ajustes' }
+foreach ($tabButton in $tabHome,$tabAccount,$tabNotes,$tabSettings) {
     $tabButton.BackColor = [Drawing.Color]::Transparent
     $tabButton.FlatAppearance.BorderSize = 0
     $tabButton.FlatAppearance.MouseOverBackColor = [Drawing.Color]::Transparent
@@ -545,7 +636,8 @@ def start():
         user = account(config["cliente"])
         (home / "perfil-premium.txt").write_text(user["name"], encoding="utf-8")
     options = dict(username=user["name"], uuid=user["id"], token=user["access_token"],
-                   gameDirectory=str(game), executablePath=java, launcherName="Valystria")
+                   gameDirectory=str(game), executablePath=java, launcherName="Valystria",
+                   jvmArguments=["-Xmx%dG" % int(config["ramGB"])])
     print("VALYSTRIA_OPEN", flush=True)
     command = mc.command.get_minecraft_command(version, str(runtime), options)
     with (home / "minecraft.log").open("wb") as log:

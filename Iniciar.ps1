@@ -54,7 +54,7 @@ $temporary = $null
 try {
     $source = (Get-Content -LiteralPath $settings -Raw | ConvertFrom-Json).origen
     if ($source) {
-        $cache = Join-Path $env:LOCALAPPDATA 'ValystriaOutbreak\actualizaciones/v16'
+        $cache = Join-Path $env:LOCALAPPDATA 'ValystriaOutbreak\actualizaciones/v19'
         $sha = [Security.Cryptography.SHA256]::Create()
         try {
             $key = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($source))).Replace('-','')
@@ -64,21 +64,41 @@ try {
         $installed = Join-Path $cache 'Valystria.ps1'
         if ([IO.File]::Exists($installed)) { $launcher = $installed }
         $temporary = Join-Path $cache ([guid]::NewGuid().ToString() + '.ps1')
+        $remoteTag = $null
+        $stampFile = Join-Path $cache 'revision.json'
+        $unchanged = $false
         if ($source -match '^https://') {
-            Invoke-WebRequest -Uri $source -OutFile $temporary -UseBasicParsing -TimeoutSec 8 -MaximumRedirection 0
+            $stamp = $null
+            if (Test-Path -LiteralPath $stampFile) {
+                try { $stamp = Get-Content -LiteralPath $stampFile -Raw | ConvertFrom-Json } catch {}
+            }
+            if ($stamp.tag -and $stamp.hash -eq (Get-FileHash -LiteralPath $launcher).Hash) {
+                $headers = Invoke-WebRequest -Method Head -Uri $source -UseBasicParsing -TimeoutSec 8 -MaximumRedirection 0
+                $unchanged = $stamp.tag -ceq [string]$headers.Headers['ETag']
+            }
+            if (!$unchanged) {
+                $response = Invoke-WebRequest -Uri $source -OutFile $temporary -PassThru -UseBasicParsing -TimeoutSec 8 -MaximumRedirection 0
+                $remoteTag = [string]$response.Headers['ETag']
+            }
         } elseif ([IO.Path]::IsPathRooted($source)) {
-            [IO.File]::Copy($source,$temporary)
+            $unchanged = (Get-FileHash $source).Hash -eq (Get-FileHash $launcher).Hash
+            if (!$unchanged) { [IO.File]::Copy($source,$temporary) }
         } else { throw 'El origen debe ser una URL HTTPS directa o una ruta absoluta.' }
-        $errorsFound = $null
-        $ast = [Management.Automation.Language.Parser]::ParseFile($temporary,[ref]$null,[ref]$errorsFound)
-        $packSync = $ast.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Sync-Pack'}, $true)
-        if (!$ast.Extent.Text.Contains('# Interfaz Valystria 16') -or !$packSync -or $errorsFound.Count -or !$ast.EndBlock.Statements.Count -or $ast.Extent.Text.TrimStart().StartsWith('<')) {
-            throw 'El archivo recibido no es un launcher valido.'
-        }
-        if ((Get-FileHash -LiteralPath $temporary).Hash -ne (Get-FileHash -LiteralPath $launcher).Hash) {
-            if ([IO.File]::Exists($installed)) { [IO.File]::Replace($temporary,$installed,($installed + '.bak')) }
-            else { [IO.File]::Move($temporary,$installed) }
-            $launcher = $installed
+        if (!$unchanged) {
+            $errorsFound = $null
+            $ast = [Management.Automation.Language.Parser]::ParseFile($temporary,[ref]$null,[ref]$errorsFound)
+            $packSync = $ast.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Sync-Pack'}, $true)
+            if (!$ast.Extent.Text.Contains('# Interfaz Valystria 19') -or !$packSync -or $errorsFound.Count -or !$ast.EndBlock.Statements.Count -or $ast.Extent.Text.TrimStart().StartsWith('<')) {
+                throw 'El archivo recibido no es un launcher valido.'
+            }
+            if ((Get-FileHash -LiteralPath $temporary).Hash -ne (Get-FileHash -LiteralPath $launcher).Hash) {
+                if ([IO.File]::Exists($installed)) { [IO.File]::Replace($temporary,$installed,($installed + '.bak')) }
+                else { [IO.File]::Move($temporary,$installed) }
+                $launcher = $installed
+            }
+            if ($remoteTag) {
+                @{tag=$remoteTag;hash=(Get-FileHash -LiteralPath $launcher).Hash} | ConvertTo-Json | Set-Content -LiteralPath $stampFile -Encoding UTF8
+            }
         }
     }
 } catch {
