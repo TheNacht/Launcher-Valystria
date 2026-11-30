@@ -1,10 +1,16 @@
-using System;
+﻿using System;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
 using System.Threading;
 using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
+
+[assembly: AssemblyTitle("Valystria Outbreak")]
+[assembly: AssemblyProduct("Valystria Outbreak")]
+[assembly: AssemblyCompany("Valystria")]
+[assembly: AssemblyDescription("Launcher de Valystria Outbreak para Minecraft Forge")]
+[assembly: AssemblyFileVersion("1.21.0.0")]
 
 internal static class Launcher {
     [STAThread]

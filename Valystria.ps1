@@ -12,6 +12,7 @@
 # Interfaz Valystria 18
 # Interfaz Valystria 19
 # Interfaz Valystria 20
+# Interfaz Valystria 21
 $ErrorActionPreference = 'Stop'
 
 function Get-LauncherFileHash([string]$LiteralPath) {
@@ -237,9 +238,8 @@ function Get-BlobHash($file) {
         return [BitConverter]::ToString($hash.Hash).Replace('-','').ToLowerInvariant()
     } finally { $hash.Dispose(); $stream.Dispose() }
 }
-function Sync-Pack {
-    $status.Text = 'Comprobando el modpack en GitHub...'
-    $form.Refresh()
+function Sync-Pack($progress) {
+    $progress.Detail = 'Comprobando mods y configuración…'
     $api = 'https://api.github.com/repos/TheNacht/Launcher-Valystria'
     try {
         $commit = (Invoke-RestMethod "$api/commits/main" -TimeoutSec 20).sha
@@ -256,32 +256,42 @@ function Sync-Pack {
 
     $ledger = Join-Path $settingsDir 'archivos-pack.json'
     $old = @()
-    if (Test-Path $ledger) { $old = @((Get-Content $ledger -Raw | ConvertFrom-Json).files) }
+    $previous = @{}
+    if (Test-Path -LiteralPath $ledger) {
+        $saved = Get-Content -LiteralPath $ledger -Raw | ConvertFrom-Json
+        $old = @($saved.files)
+        if ($saved.blobs) {
+            foreach ($blob in $saved.blobs.PSObject.Properties) { $previous[$blob.Name] = [string]$blob.Value }
+        }
+    }
     $current = @{}
     foreach ($entry in $files) {
         $name = $entry.path.Substring(8)
         $file = Get-PackFile $name
-        $current.Add($name,$true)
-        if ([IO.File]::Exists($file) -and (Get-BlobHash $file) -eq $entry.sha) { continue }
-        if ($splash -and $splash.Visible) { $loading.Text = "Descargando $name"; $splash.Refresh() }
-        $status.Text = "Descargando $name"
-        $form.Refresh()
+        $current.Add($name,[string]$entry.sha)
+        if ([IO.File]::Exists($file)) {
+            # Mods can rewrite their own live configuration. Only a new GitHub revision should replace it.
+            if ($name -like 'config/*' -and $previous[$name] -eq $entry.sha) { continue }
+            if ((Get-BlobHash $file) -eq $entry.sha) { continue }
+        }
+        $progress.Detail = "Descargando $name"
         [void][IO.Directory]::CreateDirectory((Split-Path $file))
         $tmp = Join-Path $settingsDir ([guid]::NewGuid().ToString())
         try {
             $urlPath = ($entry.path.Split('/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
             Invoke-WebRequest "https://raw.githubusercontent.com/TheNacht/Launcher-Valystria/$commit/$urlPath" -OutFile $tmp -UseBasicParsing -TimeoutSec 180
             if ((Get-BlobHash $tmp) -ne $entry.sha) { throw "Descarga incompleta: $name" }
-            [IO.File]::Copy($tmp,$file,$true)
-        } finally { if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) } }
+            if ([IO.File]::Exists($file)) { [IO.File]::Replace($tmp,$file,($tmp+'.bak')) }
+            else { [IO.File]::Move($tmp,$file) }
+        } finally { [IO.File]::Delete($tmp); [IO.File]::Delete($tmp+'.bak') }
     }
     foreach ($name in $old) {
         if ($name -and !$current.ContainsKey($name)) { [IO.File]::Delete((Get-PackFile $name)) }
     }
     $journal = $ledger + '.new'
-    @{files=@($current.Keys)} | ConvertTo-Json | Set-Content $journal -Encoding UTF8
+    @{files=@($current.Keys); blobs=$current} | ConvertTo-Json | Set-Content $journal -Encoding UTF8
     if ([IO.File]::Exists($ledger)) { [IO.File]::Replace($journal,$ledger,($ledger+'.bak')) } else { [IO.File]::Move($journal,$ledger) }
-    $status.Text = Get-PackStatus
+    $progress.Detail = ''
 }
 function Get-PackStatus {
     $mods = @(Get-ChildItem -LiteralPath (Join-Path $config.carpeta 'mods') -File -Filter '*.jar' -ErrorAction SilentlyContinue)
@@ -332,7 +342,7 @@ $form.Add_FormClosing({
         $config | ConvertTo-Json | Set-Content -LiteralPath $tmp -Encoding UTF8 -ErrorAction Stop
         if ([IO.File]::Exists($settingsFile)) { [IO.File]::Replace($tmp,$settingsFile,($settingsFile+'.bak')) }
         else { [IO.File]::Move($tmp,$settingsFile) }
-    } finally { if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) } }
+    } finally { [IO.File]::Delete($tmp); [IO.File]::Delete($tmp+'.bak') }
 })
 Add-Type -Path (Get-InterfaceResource 'SkinPreview.cs') -ReferencedAssemblies System.Drawing,System.Windows.Forms,System.Web.Extensions,System.Core
 $avatar = New-Object SkinPreview
@@ -523,7 +533,7 @@ function Save-LauncherSettings {
         $config | ConvertTo-Json | Set-Content -LiteralPath $tmp -Encoding UTF8
         if ([IO.File]::Exists($settingsFile)) { [IO.File]::Replace($tmp,$settingsFile,($settingsFile+'.bak')) }
         else { [IO.File]::Move($tmp,$settingsFile) }
-    } finally { if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) } }
+    } finally { [IO.File]::Delete($tmp); [IO.File]::Delete($tmp+'.bak') }
 }
 function Send-WebState([hashtable]$message) {
     if ($script:webView -and !$script:webView.IsDisposed) {
@@ -567,6 +577,10 @@ function Set-WebGameSettings($message) {
     if ($message.language -in 'es_es','en_us','fr_fr','pt_br') { $config.language = $message.language }
     $config.local = $message.premium -ne $true
 }
+function Complete-LauncherStartup {
+    $form.Opacity = 1
+    if ($splash -and !$splash.IsDisposed) { $splash.Hide() }
+}
 function Start-WebInterface {
     try {
         $assets = Get-WebAssets
@@ -598,6 +612,7 @@ function Start-WebInterface {
                 $form.MinimumSize = [Drawing.Size]::Empty
                 $form.ClientSize = [Drawing.Size]::new(936,548)
 
+                Complete-LauncherStartup
                 return
             }
             if (!$script:webInit.IsCompleted) { return }
@@ -611,9 +626,9 @@ function Start-WebInterface {
                             type='ready'; name=[string]$config.nombre; ram=$config.ramGB; ramLimit=$ramLimit
                             width=$config.width; height=$config.height; language=$config.language
                             fullscreen=$config.fullscreen; scale=$config.guiScale; premium=(!$config.local -and $config.cliente)
-                            packError=[string]$script:packError
                         }
                         $webView.Visible = $true
+                        Complete-LauncherStartup
                     } elseif ($request.type -in 'save','play','connect' -and $play.Enabled) {
                         Set-WebGameSettings $request
                         if ($request.type -eq 'save') { Save-LauncherSettings }
@@ -638,8 +653,8 @@ function Start-WebInterface {
     }
 }
 
-function Show-LaunchStage([int]$stage) {
-    $launchLabel.Text = $launchStages[$stage]
+function Show-LaunchStage([int]$stage,[string]$detail) {
+    $launchLabel.Text = if ($detail) { $detail } else { $launchStages[$stage] }
     Send-WebState @{type='progress'; action=$script:launchAction; text=$launchLabel.Text; step=($stage+1); total=$launchStages.Count}
     $launchFill.Width = [int]($launchBar.Width * ($stage + 1) / $launchStages.Count)
     $launchLabel.Visible = $launchBar.Visible = $true
@@ -647,10 +662,22 @@ function Show-LaunchStage([int]$stage) {
     $launchLabel.Refresh()
 }
 $workerCode = {
-    param($settingsDir,$pythonFunction,$engine,$resultFile,$progress,$action)
+    param($settingsDir,$pythonFunction,$packFunctions,$gameFolder,$engine,$resultFile,$progress,$action)
     $ErrorActionPreference = 'Stop'
 
     Set-Item Function:Get-LauncherPython ([scriptblock]::Create($pythonFunction))
+    if ($action -ne 'connect') {
+        $config = @{carpeta=$gameFolder}
+        foreach ($functionName in $packFunctions.Keys) {
+            Set-Item ('Function:'+ $functionName) ([scriptblock]::Create($packFunctions[$functionName]))
+        }
+        $lockPath = Join-Path $settingsDir 'modpack.lock'
+        try { $lock = [IO.File]::Open($lockPath,'OpenOrCreate','ReadWrite','None') }
+        catch [IO.IOException] { throw 'Otra ventana de Valystria está comprobando el modpack.' }
+        try { Sync-Pack $progress } finally { $lock.Dispose() }
+    }
+    $progress.Detail = ''
+    $progress.Stage = 1
     $python = Get-LauncherPython
     $progress.Stage = 2
     & $python -m pip install --disable-pip-version-check 'minecraft-launcher-lib==8.0' 'keyring>=25,<26' | Out-Null
@@ -672,9 +699,12 @@ $workerCode = {
 $launchTimer = New-Object Windows.Forms.Timer
 $launchTimer.Interval = 100
 $launchTimer.Add_Tick({
-    if ($script:lastLaunchStage -ne $launchProgress.Stage) {
-        $script:lastLaunchStage = $launchProgress.Stage
-        Show-LaunchStage $launchProgress.Stage
+    $stage = $launchProgress.Stage
+    $detail = [string]$launchProgress.Detail
+    if ($script:lastLaunchStage -ne $stage -or $script:lastLaunchDetail -ne $detail) {
+        $script:lastLaunchStage = $stage
+        $script:lastLaunchDetail = $detail
+        Show-LaunchStage $stage $detail
     }
     if (!$launchTask.IsCompleted) { return }
     $launchTimer.Stop()
@@ -704,16 +734,19 @@ $play = Add-Button 'JUGAR' 38 426 208 {
         $config.nombre = $nameBox.Text.Trim()
         if ($config.local -and $config.nombre -notmatch '^[A-Za-z0-9_]{3,16}$') { throw 'Usa un nombre de 3 a 16 caracteres con letras, numeros o guion bajo.' }
         Select-LauncherTab 'Inicio'
-        Show-LaunchStage 0
-        if ($script:launchAction -ne 'connect' -and !$script:packReady) { Sync-Pack; $script:packReady = $true }
         Save-LauncherSettings
         $status.Text = ''
-        Show-LaunchStage 1
-        $script:lastLaunchStage = 1
-        $script:launchProgress = [hashtable]::Synchronized(@{Stage=1})
+        $script:lastLaunchStage = if ($script:launchAction -eq 'connect') { 1 } else { 0 }
+        $script:lastLaunchDetail = ''
+        Show-LaunchStage $script:lastLaunchStage
+        $script:launchProgress = [hashtable]::Synchronized(@{Stage=$script:lastLaunchStage; Detail=''})
         $script:launchResult = Join-Path $settingsDir ('inicio-' + [guid]::NewGuid() + '.txt')
         $script:launchWorker = [PowerShell]::Create()
-        [void]$launchWorker.AddScript($workerCode.ToString()).AddArgument($settingsDir).AddArgument(${function:Get-LauncherPython}.ToString()).AddArgument($engine).AddArgument($launchResult).AddArgument($launchProgress).AddArgument([string]$script:launchAction)
+        [void]$launchWorker.AddScript($workerCode.ToString()).AddArgument($settingsDir).AddArgument(${function:Get-LauncherPython}.ToString()).AddArgument(@{
+            'Sync-Pack'=${function:Sync-Pack}.ToString()
+            'Get-PackFile'=${function:Get-PackFile}.ToString()
+            'Get-BlobHash'=${function:Get-BlobHash}.ToString()
+        }).AddArgument($config.carpeta).AddArgument($engine).AddArgument($launchResult).AddArgument($launchProgress).AddArgument([string]$script:launchAction)
         $script:launchTask = $launchWorker.BeginInvoke()
         $launchTimer.Start()
     } catch {
@@ -834,12 +867,10 @@ $play.FlatAppearance.BorderSize = 1
 $play.FlatAppearance.BorderColor = [Drawing.ColorTranslator]::FromHtml('#ff6677')
 $play.BackColor = [Drawing.Color]::FromArgb(90,148,13,39)
 $play.Cursor = [Windows.Forms.Cursors]::Hand
-$motion = @{ level=0; target=0; entrance=0 }
+$motion = @{ level=0; target=0 }
 $timer = New-Object Windows.Forms.Timer
 $timer.Interval = 16
 $timer.Add_Tick({
-    $motion.entrance = [Math]::Min(1.0,$motion.entrance+0.085)
-    $form.Opacity = 0.65 + 0.35*$motion.entrance
     $motion.level += ($motion.target-$motion.level)*0.26
     if ([Math]::Abs($motion.level-$motion.target) -lt 0.02) { $motion.level=$motion.target }
     $c = [Drawing.Color]::FromArgb(94,[int](148+66*$motion.level),[int](13+17*$motion.level),[int](39+24*$motion.level))
@@ -847,7 +878,7 @@ $timer.Add_Tick({
     $play.FlatAppearance.MouseOverBackColor=$c
     $play.FlatAppearance.MouseDownBackColor=$c
     $play.Top=426-[int](2*$motion.level)
-    if ($motion.entrance -eq 1 -and $motion.level -eq $motion.target) { $timer.Stop() }
+    if ($motion.level -eq $motion.target) { $timer.Stop() }
 })
 $play.Add_MouseEnter({ $motion.target=1; $timer.Start() })
 $play.Add_MouseLeave({ $motion.target=0; $timer.Start() })
@@ -855,8 +886,6 @@ $play.Add_MouseDown({ $motion.target=-0.6; $timer.Start() })
 $play.Add_MouseUp({ $motion.target=1; $timer.Start() })
 $play.Add_GotFocus({ $motion.target=1; $timer.Start() })
 $play.Add_LostFocus({ $motion.target=0; $timer.Start() })
-$form.Opacity=0.65
-$form.Add_Shown({ $timer.Start() })
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $play.Add_Paint({
     param($sender,$eventArgs)
@@ -915,16 +944,10 @@ $watcher.add_Created($onChange)
 $watcher.add_Changed($onChange)
 $watcher.add_Deleted($onChange)
 $watcher.add_Renamed($onChange)
-if ($splash) {
-    $bar.Width = 316
-    $loading.Text = 'Comprobando los archivos del modpack…'
-    $splash.Refresh()
-}
-    try { Sync-Pack; $script:packReady = $true } catch { $status.Text = $_.Exception.Message }
-$script:packError = if (!$script:packReady) { $status.Text }
-if ($splash) { $loading.Text = 'Cargando la interfaz…'; $splash.Refresh() }
+if ($splash) { $loading.Text = 'Abriendo Valystria Outbreak…'; $splash.Refresh() }
+$form.Opacity = 0
 Start-WebInterface
-if ($splash) { $splash.Close() }
+if (!$script:webTimer) { Complete-LauncherStartup }
 $watcher.EnableRaisingEvents = $true
 try { [void]$form.ShowDialog() } finally { $watcher.Dispose() }
 $skinDelay.Dispose();$fonts.Dispose();$ambient.Dispose()
