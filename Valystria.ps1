@@ -14,6 +14,7 @@
 # Interfaz Valystria 20
 # Interfaz Valystria 21
 # Interfaz Valystria 22
+# Interfaz Valystria 23
 $ErrorActionPreference = 'Stop'
 
 function Get-LauncherFileHash([string]$LiteralPath) {
@@ -517,7 +518,7 @@ $launchBar.Visible = $launchLabel.Visible = $false
 $launchStages = @('Comprobando el modpack…','Preparando Python…','Comprobando dependencias…','Preparando Minecraft y Java…','Comprobando Forge…','Abriendo Minecraft…')
 $webRevision = '20'
 $webHashes = @{
-    'Muestra Valystria.html' = 'DB17C2A7E798BF7D772F027431D387BA0D4C08260E63D6436FA2182D14650AB7'
+    'Muestra Valystria.html' = '26CC2D597CBFB60ACAF630FFE60489C92DB5CB7F1640E378EB2FECAF74D69C93'
     'OutbreakWebView.cs' = 'DF724EEEB8BD71FDB0944B05C6BEE0899E902BF4A30013B3604BF306B480EAA5'
     'outbreak-eclipse.png' = '707A8BB1AB4DA586F7078F776BA6D36383E0F388701E10C2C0324DAF398CC94C'
     'outbreak-trailer.mp4' = '95E72190D5EE53AA0D4EF86C67FFD8EF27F03B5C95087AC7E4102066A12378FA'
@@ -578,6 +579,21 @@ function Set-WebGameSettings($message) {
     if ($message.language -in 'es_es','en_us','fr_fr','pt_br') { $config.language = $message.language }
     $config.local = $message.premium -ne $true
 }
+function Get-PremiumProfile {
+    $path = Join-Path $settingsDir 'perfil-premium.json'
+    if (Test-Path -LiteralPath $path) {
+        try {
+            $profile = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($profile.name) { return @{name=[string]$profile.name; skin=[string]$profile.skin; slim=[bool]$profile.slim; legacy=$false} }
+        } catch {}
+    }
+    $legacy = Join-Path $settingsDir 'perfil-premium.txt'
+    if (Test-Path -LiteralPath $legacy) {
+        return @{name=(Get-Content -LiteralPath $legacy -Raw -Encoding UTF8).Trim(); skin=''; slim=$false; legacy=$true}
+    }
+    return @{name=''; skin=''; slim=$false; legacy=$false}
+}
+
 function Complete-LauncherStartup {
     $form.Opacity = 1
     if ($splash -and !$splash.IsDisposed) { $splash.Hide() }
@@ -631,12 +647,8 @@ function Start-WebInterface {
                     $request = $raw | ConvertFrom-Json
                     if ($request.type -eq 'ready') {
                         $script:webReady = $true
-                        $premiumProfile = Join-Path $settingsDir 'perfil-premium.txt'
-                        $premiumName = if (!$config.local -and (Test-Path -LiteralPath $premiumProfile)) {
-                            (Get-Content -LiteralPath $premiumProfile -Raw -Encoding UTF8).Trim()
-                        } else { '' }
                         Send-WebState @{
-                            premiumName=[string]$premiumName
+                            premiumProfile=Get-PremiumProfile
                             type='ready'; name=[string]$config.nombre; ram=$config.ramGB; ramLimit=$ramLimit
                             width=$config.width; height=$config.height; language=$config.language
                             fullscreen=$config.fullscreen; scale=$config.guiScale; premium=(!$config.local -and $config.cliente)
@@ -644,7 +656,7 @@ function Start-WebInterface {
                         $webView.Visible = $true
                         $webView.BringToFront()
                         Complete-LauncherStartup
-                    } elseif ($request.type -in 'save','play','connect' -and $play.Enabled) {
+                    } elseif ($request.type -in 'save','play','connect','logout','profile' -and $play.Enabled) {
                         Set-WebGameSettings $request
                         if ($request.type -eq 'save') { Save-LauncherSettings }
                         else {
@@ -687,7 +699,7 @@ $workerCode = {
     $ErrorActionPreference = 'Stop'
 
     Set-Item Function:Get-LauncherPython ([scriptblock]::Create($pythonFunction))
-    if ($action -ne 'connect') {
+    if ($action -notin 'connect','logout','profile') {
         $config = @{carpeta=$gameFolder}
         foreach ($functionName in $packFunctions.Keys) {
             Set-Item ('Function:'+ $functionName) ([scriptblock]::Create($packFunctions[$functionName]))
@@ -732,14 +744,18 @@ $launchTimer.Add_Tick({
     try {
         [void]$launchWorker.EndInvoke($launchTask)
         if ($launchWorker.HadErrors -and $launchWorker.Streams.Error.Count) { throw $launchWorker.Streams.Error[0] }
-        if ($script:launchAction -eq 'connect') {
-            $premiumName = Get-Content (Join-Path $settingsDir 'perfil-premium.txt') -Raw -Encoding UTF8
-            Send-WebState @{type='connected'; action='connect'; name=$premiumName; text="Cuenta conectada: $premiumName"}
+        if ($script:launchAction -in 'connect','profile') {
+            $premium = Get-PremiumProfile
+            Send-WebState @{type='connected'; action=$script:launchAction; profile=$premium; text="Cuenta conectada: $($premium.name)"}
+        } elseif ($script:launchAction -eq 'logout') {
+            $config.local = $true
+            Save-LauncherSettings
+            Send-WebState @{type='loggedOut'; action='logout'; text='Sesión cerrada.'}
         } else { $form.Close() }
     } catch {
         Select-LauncherTab 'Inicio'
         $status.Text = $_.Exception.GetBaseException().Message
-        Send-WebState @{type='error'; action=$script:launchAction; text=$status.Text}
+        Send-WebState @{type='error'; action=$script:launchAction; text=$status.Text; profileExpired=($script:launchAction -eq 'profile' -and !(Get-PremiumProfile).name)}
     } finally {
         $launchWorker.Dispose()
         $launchLabel.Visible = $launchBar.Visible = $false
@@ -753,11 +769,11 @@ $play = Add-Button 'JUGAR' 38 426 208 {
         $config.forge = '47.4.28'
         if (!$script:webReady) { $config.local = $true }
         $config.nombre = $nameBox.Text.Trim()
-        if ($config.local -and $config.nombre -notmatch '^[A-Za-z0-9_]{3,16}$') { throw 'Usa un nombre de 3 a 16 caracteres con letras, numeros o guion bajo.' }
+        if ($script:launchAction -notin 'connect','logout','profile' -and $config.local -and $config.nombre -notmatch '^[A-Za-z0-9_]{3,16}$') { throw 'Usa un nombre de 3 a 16 caracteres con letras, numeros o guion bajo.' }
         Select-LauncherTab 'Inicio'
         Save-LauncherSettings
         $status.Text = ''
-        $script:lastLaunchStage = if ($script:launchAction -eq 'connect') { 1 } else { 0 }
+        $script:lastLaunchStage = if ($script:launchAction -in 'connect','logout','profile') { 1 } else { 0 }
         $script:lastLaunchDetail = ''
         Show-LaunchStage $script:lastLaunchStage
         $script:launchProgress = [hashtable]::Synchronized(@{Stage=$script:lastLaunchStage; Detail=''})
@@ -773,17 +789,18 @@ $play = Add-Button 'JUGAR' 38 426 208 {
     } catch {
         Select-LauncherTab 'Inicio'
         $status.Text = $_.Exception.Message
-        Send-WebState @{type='error'; action=$script:launchAction; text=$status.Text}
+        Send-WebState @{type='error'; action=$script:launchAction; text=$status.Text; profileExpired=($script:launchAction -eq 'profile' -and !(Get-PremiumProfile).name)}
         $launchLabel.Visible = $launchBar.Visible = $false
         $play.Enabled = $true
     }
 }
 $engine = @"
-import hashlib, hmac, json, os, shutil, subprocess, sys, time, uuid, webbrowser
+import base64, hashlib, hmac, json, os, re, shutil, struct, subprocess, sys, time, uuid, webbrowser
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlsplit
 import keyring
+import requests
 import minecraft_launcher_lib as mc
 from minecraft_launcher_lib.exceptions import AccountNotOwnMinecraft, AzureAppNotPermitted, InvalidRefreshToken
 
@@ -884,6 +901,56 @@ def account(client):
                 server.timeout = max(0, deadline - time.monotonic())
                 server.handle_request()
 
+def save_premium_profile(home, user):
+    skin = ""
+    slim = False
+    active = next((item for item in user.get("skins", []) if item.get("state") == "ACTIVE"), None)
+    if active:
+        try:
+            url = urlsplit(active.get("url", ""))
+            if (url.scheme not in ("http", "https") or url.netloc.lower() != "textures.minecraft.net"
+                    or not re.fullmatch(r"/texture/[a-fA-F0-9]{32,128}", url.path) or url.query or url.fragment):
+                raise ValueError("URL de skin inválida")
+            with requests.get("https://textures.minecraft.net" + url.path, stream=True,
+                              timeout=8, allow_redirects=False) as response:
+                if response.status_code != 200:
+                    raise ValueError("Skin no disponible")
+                texture = bytearray()
+                for chunk in response.iter_content(chunk_size=8192):
+                    texture.extend(chunk)
+                    if len(texture) > 65536:
+                        raise ValueError("Skin demasiado grande")
+            if (len(texture) < 24 or texture[:8] != b"\x89PNG\r\n\x1a\n" or texture[12:16] != b"IHDR"
+                    or struct.unpack(">II",texture[16:24]) not in ((64,64),(64,32))):
+                raise ValueError("Formato de skin inválido")
+            skin = "data:image/png;base64," + base64.b64encode(texture).decode("ascii")
+            slim = active.get("variant", "").lower() == "slim"
+        except (ValueError, requests.RequestException):
+            pass
+    profile = {"name": user["name"], "skin": skin, "slim": slim}
+    if not skin:
+        # Reuse a verified texture for the same profile when Mojang's CDN is temporarily unavailable.
+        try:
+            cached = json.loads((home / "perfil-premium.json").read_text(encoding="utf-8"))
+            if cached.get("id") == user["id"]:
+                profile["skin"] = cached.get("skin", "")
+                profile["slim"] = cached.get("slim", False)
+        except (OSError, ValueError, KeyError):
+            pass
+    profile["id"] = user["id"]
+    target = home / "perfil-premium.json"
+    temp = home / ("perfil-premium-" + uuid.uuid4().hex + ".tmp")
+    try:
+        temp.write_text(json.dumps(profile), encoding="utf-8")
+        temp.replace(target)
+    finally:
+        temp.unlink(missing_ok=True)
+
+def clear_premium_profile(home):
+    for name in ("perfil-premium.json", "perfil-premium.txt"):
+        (home / name).unlink(missing_ok=True)
+
+
 def save_game_options(game, config):
     path = game / "options.txt"
     values = {"lang": config["language"], "guiScale": str(config["guiScale"]),
@@ -899,11 +966,31 @@ def start():
     home = Path(os.environ["VALYSTRIA_HOME"])
     config = json.loads((home / "juego.json").read_text(encoding="utf-8-sig"))
     game = Path(config["carpeta"])
-    if os.environ.get("VALYSTRIA_ACTION") == "connect":
-        if not config.get("cliente"):
+    action = os.environ.get("VALYSTRIA_ACTION")
+    if action in ("connect", "profile", "logout"):
+        client = config.get("cliente")
+        if not client:
             raise RuntimeError("El acceso Microsoft todavía no está configurado.")
-        user = account(config["cliente"])
-        (home / "perfil-premium.txt").write_text(user["name"], encoding="utf-8")
+        if action == "logout":
+            if keyring.get_password("Valystria Outbreak", client):
+                keyring.delete_password("Valystria Outbreak", client)
+            clear_premium_profile(home)
+            return
+        if action == "profile":
+            refresh = keyring.get_password("Valystria Outbreak", client)
+            if not refresh:
+                clear_premium_profile(home)
+                raise RuntimeError("La sesión ha caducado. Conecta Microsoft de nuevo.")
+            try:
+                user = mc.microsoft_account.complete_refresh(client, None, None, refresh)
+            except InvalidRefreshToken as exc:
+                keyring.delete_password("Valystria Outbreak", client)
+                clear_premium_profile(home)
+                raise RuntimeError("La sesión ha caducado. Conecta Microsoft de nuevo.") from exc
+            keyring.set_password("Valystria Outbreak", client, user["refresh_token"])
+        else:
+            user = account(client)
+        save_premium_profile(home,user)
         return
     runtime = home / "minecraft"
     runtime.mkdir(exist_ok=True)
@@ -923,7 +1010,7 @@ def start():
         user = dict(name=name, id=uuid.UUID(bytes=digest, version=3).hex, access_token="0")
     else:
         user = account(config["cliente"])
-        (home / "perfil-premium.txt").write_text(user["name"], encoding="utf-8")
+        save_premium_profile(home,user)
     save_game_options(game, config)
     options = dict(username=user["name"], uuid=user["id"], token=user["access_token"],
                    gameDirectory=str(game), executablePath=java, launcherName="Valystria",

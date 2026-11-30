@@ -87,7 +87,7 @@ input::file-selector-button{margin-right:8px;background:#4b2733;color:#ffe8db;bo
 <div class="profile-grid">
 <div class="tile"><h3>Tipo de cuenta</h3><div class="account-actions"><button class="soft" id="local-mode" aria-pressed="true">Cuenta No Premium</button><button class="soft" id="premium-mode" aria-pressed="false">Microsoft Premium</button></div>
 <div id="local-panel"><label for="player">Nombre de jugador</label><input type="text" id="player" placeholder="Tu nombre en Minecraft" maxlength="16" autocomplete="off"></div>
-<div id="premium-panel" hidden><p>Acceso con una cuenta de Microsoft que tenga Minecraft Java.</p><button class="soft" id="premium-connect">Conectar Microsoft</button><p id="premium-status" role="status"></p></div></div>
+<div id="premium-panel" hidden><p>Acceso con una cuenta de Microsoft que tenga Minecraft Java.</p><div class="account-actions"><button class="soft" id="premium-connect">Conectar Microsoft</button><button class="soft" id="premium-logout" hidden>Cerrar sesión</button></div><p id="premium-status" role="status"></p></div></div>
 <div class="tile"><h3>Armario de skins</h3><p id="skin-current">Skin activa</p><div class="skin-stage" aria-hidden="true"><div class="skin-model" id="skin-model"></div></div><label class="skin-turn" for="skin-rotation">Girar personaje</label><input type="range" id="skin-rotation" min="-180" max="180" value="-32"><div class="skins" id="skins"></div><label for="skin-file">Añadir skin PNG</label><input id="skin-file" type="file" accept="image/png"><p id="skin-status" role="status"></p></div></div></section>
 <section id="notas" class="section" hidden><header class="settings-banner notes-banner"><div class="gear-emblem" aria-hidden="true"><span>≡</span></div><h2>Notas de parche</h2></header><div class="tile"><strong>Muestra del launcher</strong><p>Nueva pantalla de inicio, navegación lateral y selector de RAM.</p></div></section>
 <section id="ajustes" class="section" hidden>
@@ -324,9 +324,10 @@ rotation.addEventListener('input', () => model.style.setProperty('--angle',rotat
 function drawSkinModel(skin,textureHeight) {
   model.replaceChildren();
   const legacy = textureHeight === 32;
+  const armWidth = skin.slim && !legacy ? 3 : 4;
   const parts = [
     [16,0,8,8,8,0,0], [16,32,8,12,4,16,16],
-    [0,32,4,12,4,40,16], [48,32,4,12,4,legacy?40:32,legacy?16:48],
+    [16-4*armWidth,32,armWidth,12,4,40,16], [48,32,armWidth,12,4,legacy?40:32,legacy?16:48],
     [16,80,4,12,4,0,16], [32,80,4,12,4,legacy?0:16,legacy?16:48]
   ];
   const shades = ['transparent','#0003','#0002','#0003','#fff1','#0004'];
@@ -381,35 +382,61 @@ toggleMotion();
 
 if (native) {
   const gameFields = ['game-language','display-mode','resolution','window-width','window-height','gui-scale'];
+  const premiumMode = document.querySelector('#premium-mode');
+  const localMode = document.querySelector('#local-mode');
+  const launchInfo = launch.querySelector('#stage');
+  const progressBar = launch.querySelector('progress');
+  const connect = document.querySelector('#premium-connect');
+  const logout = document.querySelector('#premium-logout');
+  const connectInfo = document.querySelector('#premium-status');
+  const stockSkin = skins[0];
+  let premiumProfile = null;
+
   function settingsPayload(type) {
     const values = Object.fromEntries(gameFields.map(id => [id, document.getElementById(id).value]));
     const resolution = values.resolution === 'custom'
       ? [values['window-width'], values['window-height']] : values.resolution.split('x');
-    return {type, name:player.value.trim(), ram:Number(ram.value),
-      width:Number(resolution[0]), height:Number(resolution[1]),
-      fullscreen:values['display-mode'] === 'fullscreen', language:values['game-language'],
-      scale:Number(values['gui-scale']), premium:document.querySelector('#premium-mode').getAttribute('aria-pressed') === 'true'};
+    return {type,name:player.value.trim(),ram:Number(ram.value),
+      width:Number(resolution[0]),height:Number(resolution[1]),
+      fullscreen:values['display-mode'] === 'fullscreen',language:values['game-language'],
+      scale:Number(values['gui-scale']),premium:premiumMode.getAttribute('aria-pressed') === 'true'};
   }
-  const launchInfo = launch.querySelector('#stage');
-  const progressBar = launch.querySelector('progress');
-  const connect = document.querySelector('#premium-connect');
-  const connectInfo = document.querySelector('#premium-status');
+  function showAccount() {
+    const profile = premiumMode.getAttribute('aria-pressed') === 'true' ? premiumProfile : null;
+    connect.hidden = Boolean(premiumProfile);
+    logout.hidden = !premiumProfile;
+    document.querySelector('#player-chip').textContent = profile?.name || player.value.trim() || 'Cuenta No Premium';
+    const texture = profile?.skin;
+    skins[0] = typeof texture === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]{1,87400}$/.test(texture)
+      ? {name:'Predeterminada · Microsoft',image:texture,slim:profile.slim}
+      : stockSkin;
+    renderSkins();
+    updateModel(skins[activeSkin]);
+  }
+  function setBusy(busy) {
+    play.disabled = connect.disabled = logout.disabled = localMode.disabled = premiumMode.disabled = busy;
+  }
+  function requestAccount(type,text) {
+    setBusy(true);
+    connectInfo.textContent = text;
+    native.postMessage(settingsPayload(type));
+  }
+  [localMode,premiumMode].forEach(button => button.addEventListener('click',event => {
+    showAccount();
+    if (event.isTrusted) native.postMessage(settingsPayload('save'));
+  }));
+  player.addEventListener('input',showAccount);
+  logout.addEventListener('click', () => requestAccount('logout','Cerrando sesión…'));
+  connect.addEventListener('click', () => requestAccount('connect','Preparando el acceso a Microsoft…'));
   play.addEventListener('click', () => {
     launch.hidden = false;
-    play.disabled = true;
-    connect.disabled = true;
+    setBusy(true);
     native.postMessage(settingsPayload('play'));
   });
-  connect.addEventListener('click', () => {
-    connect.disabled = true;
-    play.disabled = true;
-    connectInfo.textContent = 'Preparando el acceso a Microsoft…';
-    native.postMessage(settingsPayload('connect'));
-  });
-  for (const field of [ram, player, ...gameFields.map(id => document.getElementById(id))]) {
+  for (const field of [ram,player,...gameFields.map(id => document.getElementById(id))]) {
     field.addEventListener('change', () => native.postMessage(settingsPayload('save')));
   }
-  native.addEventListener('message', event => {
+  native.addEventListener('message',event => {
     const message = event.data;
     if (message.type === 'ready') {
       ram.max = message.ramLimit;
@@ -427,38 +454,37 @@ if (native) {
       document.getElementById('window-width').value = message.width;
       document.getElementById('window-height').value = message.height;
       showCustomResolution();
-      if (message.premium) {
-        document.querySelector('#premium-mode').click();
-        if (message.premiumName) {
-          connectInfo.textContent = 'Cuenta conectada: ' + message.premiumName;
-          document.querySelector('#player-chip').textContent = message.premiumName;
-        }
-      }
-      if (typeof message.packError === 'string' && message.packError) {
-        launch.hidden = false;
-        launchInfo.textContent = message.packError;
-        progressBar.hidden = true;
+      premiumProfile = message.premiumProfile?.name ? message.premiumProfile : null;
+      if (message.premium) premiumMode.click();
+      showAccount();
+      if (premiumProfile) {
+        connectInfo.textContent = 'Cuenta conectada: ' + premiumProfile.name;
+        if (premiumProfile.legacy && message.premium) requestAccount('profile','Cargando la skin de Microsoft…');
       }
     }
+    const forAccount = ['connect','profile','logout'].includes(message.action);
+    const target = forAccount ? connectInfo : launchInfo;
     if (message.type === 'progress') {
-      const target = message.action === 'connect' ? connectInfo : launchInfo;
       target.textContent = message.text;
-      if (message.action !== 'connect') {
+      if (!forAccount) {
         launch.hidden = false;
         progressBar.hidden = false;
         progressBar.max = message.total;
         progressBar.value = message.step;
       }
     }
-    if (message.type === 'error' || message.type === 'connected') {
-      const target = message.action === 'connect' ? connectInfo : launchInfo;
+    if (['error','connected','loggedOut'].includes(message.type)) {
       target.textContent = message.text;
-      if (message.type === 'connected' && message.name) {
-        document.querySelector('#player-chip').textContent = message.name;
+      if (message.type === 'connected') {
+        premiumProfile = message.profile;
+        activeSkin = 0;
+        saveSetting('active-skin',0);
+      } else if (message.type === 'loggedOut' || message.profileExpired) {
+        premiumProfile = null;
       }
+      showAccount();
       progressBar.hidden = true;
-      play.disabled = false;
-      connect.disabled = false;
+      setBusy(false);
     }
   });
   native.postMessage({type:'ready'});
