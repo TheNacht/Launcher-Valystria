@@ -427,7 +427,13 @@ if (native) {
       document.getElementById('window-width').value = message.width;
       document.getElementById('window-height').value = message.height;
       showCustomResolution();
-      if (message.premium) document.querySelector('#premium-mode').click();
+      if (message.premium) {
+        document.querySelector('#premium-mode').click();
+        if (message.premiumName) {
+          connectInfo.textContent = 'Cuenta conectada: ' + message.premiumName;
+          document.querySelector('#player-chip').textContent = message.premiumName;
+        }
+      }
       if (typeof message.packError === 'string' && message.packError) {
         launch.hidden = false;
         launchInfo.textContent = message.packError;
@@ -447,6 +453,9 @@ if (native) {
     if (message.type === 'error' || message.type === 'connected') {
       const target = message.action === 'connect' ? connectInfo : launchInfo;
       target.textContent = message.text;
+      if (message.type === 'connected' && message.name) {
+        document.querySelector('#player-chip').textContent = message.name;
+      }
       progressBar.hidden = true;
       play.disabled = false;
       connect.disabled = false;

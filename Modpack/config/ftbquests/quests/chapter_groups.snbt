@@ -1,0 +1,9 @@
+{
+  chapter_groups: [
+    { id: "1AA1000000000100", title: "Campaña" },
+    { id: "1AA1000000000200", title: "Supervivencia" },
+    { id: "1AA1000000000300", title: "Armería" },
+    { id: "1AA1000000000400", title: "Exploración" },
+    { id: "1AA1000000000500", title: "Contratos" }
+  ]
+}

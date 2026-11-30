@@ -1,15 +1,55 @@
-[22:24:28] [INIT] KubeJS 2001.6.5-build.26; MC 2001 forge
-[22:24:28] [INIT] Loaded plugins:
-[22:24:28] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgePlugin
-[22:24:28] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgeClientPlugin
-[22:24:28] [INIT] - com.tacz.guns.compat.kubejs.TimelessKubeJSPlugin
-[22:24:28] [INIT] - pie.ilikepiefoo.AdditionsPlugin
-[22:24:28] [INIT] - pie.ilikepiefoo.compat.jei.JEIKubeJSPlugin
-[22:24:28] [INIT] - dev.aika.taczjs.forge.TaCZJSPlugin
-[22:24:28] [INIT] - maxkuka.kubejsrarity.kubejs.CustomRarityKubeJSPlugin
-[22:24:28] [INIT] - com.vomiter.kubejseasynpc.EasyNPCPlugin
-[22:24:28] [INFO] example.js#5: Hello, World! (Loaded server scripts)
-[22:24:28] [INFO] Loaded script server_scripts:example.js in 0.001 s
-[22:24:28] [INFO] Loaded 1/1 KubeJS server scripts in 0.005 s with 0 errors and 0 warnings
-[22:24:28] [INFO] Scripts loaded
-[22:24:29] [INFO] Server resource reload complete!
+[04:49:18] [INIT] KubeJS 2001.6.5-build.26; MC 2001 forge
+[04:49:18] [INIT] Loaded plugins:
+[04:49:18] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgePlugin
+[04:49:18] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgeClientPlugin
+[04:49:18] [INIT] - com.tacz.guns.compat.kubejs.TimelessKubeJSPlugin
+[04:49:18] [INIT] - pie.ilikepiefoo.AdditionsPlugin
+[04:49:18] [INIT] - pie.ilikepiefoo.compat.jei.JEIKubeJSPlugin
+[04:49:18] [INIT] - dev.aika.taczjs.forge.TaCZJSPlugin
+[04:49:18] [INIT] - maxkuka.kubejsrarity.kubejs.CustomRarityKubeJSPlugin
+[04:49:18] [INIT] - com.vomiter.kubejseasynpc.EasyNPCPlugin
+[04:49:19] [INFO] Loaded script server_scripts:banco_valystria.js in 0.006 s
+[04:49:19] [INFO] example.js#5: Hello, World! (Loaded server scripts)
+[04:49:19] [INFO] Loaded script server_scripts:example.js in 0.0 s
+[04:49:19] [INFO] Loaded 2/2 KubeJS server scripts in 0.014 s with 0 errors and 0 warnings
+[04:49:19] [INFO] Scripts loaded
+[04:49:21] [INFO] Server resource reload complete!
+[04:49:35] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:36] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:37] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:37] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:38] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:39] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:42] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:44] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:45] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:45] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:45] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:50] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:50] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:52] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:52] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:52] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:52] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:53] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:53] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:53] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:54] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:54] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:54] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:55] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:56] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:56] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:56] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:56] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:56] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:57] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:57] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:57] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:57] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:49:57] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:52:24] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:52:25] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:52:25] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:52:25] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.
+[04:52:25] [ERROR] ! banco_valystria.js#19: Error handling chest gui click: TypeError: Cannot find function getTag in object 1 tarjeta_bancaria_valystria.

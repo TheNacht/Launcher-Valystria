@@ -10,7 +10,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Valystria Outbreak")]
 [assembly: AssemblyCompany("Valystria")]
 [assembly: AssemblyDescription("Launcher de Valystria Outbreak para Minecraft Forge")]
-[assembly: AssemblyFileVersion("1.21.0.0")]
+[assembly: AssemblyFileVersion("1.22.0.0")]
 
 internal static class Launcher {
     [STAThread]

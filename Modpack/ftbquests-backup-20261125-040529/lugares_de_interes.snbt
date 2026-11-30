@@ -1,0 +1,70 @@
+{
+    id: "1AA1000000000401"
+    group: "1AA1000000000400"
+    filename: "lugares_de_interes"
+    title: "Lugares de interés"
+    icon: "minecraft:filled_map"
+    order_index: 0
+    quests: [
+        {
+            id: "1AA1000000004010"
+            title: "Trazar la ruta"
+            description: ["Consigue una brújula para orientar las salidas desde el refugio.", "", "Pago previsto: 3 € (pendiente de habilitar)."]
+            x: 0.0d
+            y: 0.0d
+            dependencies: ["1AA1000000000010"]
+            tasks: [{ id: "1AA1000000004011", type: "item", item: "minecraft:compass", count: 1L, consume_items: false }]
+            rewards: [{ id: "1AA1000000004018", type: "item", item: "minecraft:paper", count: 6 }]
+        }
+        {
+            id: "1AA1000000004020"
+            title: "Cartografía del distrito"
+            description: ["Abre un mapa y lleva una copia de la zona recorrida.", "", "Pago previsto: 5 € (pendiente de habilitar)."]
+            x: 2.0d
+            y: 0.0d
+            dependencies: ["1AA1000000004010"]
+            tasks: [{ id: "1AA1000000004021", type: "item", item: "minecraft:filled_map", count: 1L, consume_items: false }]
+            rewards: [{ id: "1AA1000000004028", type: "item", item: "minecraft:cooked_beef", count: 4 }]
+        }
+        {
+            id: "1AA1000000004030"
+            title: "Marcar una vía de vuelta"
+            description: ["Reúne carteles y luz para señalar los desvíos.", "", "Pago previsto: 5 € (pendiente de habilitar)."]
+            x: 4.0d
+            y: 0.0d
+            dependencies: ["1AA1000000004020"]
+            tasks: [{ id: "1AA1000000004031", type: "item", item: "minecraft:oak_sign", count: 3L, consume_items: false }, { id: "1AA1000000004032", type: "item", item: "minecraft:torch", count: 8L, consume_items: false }]
+            rewards: [{ id: "1AA1000000004038", type: "item", item: "firstaid:bandage", count: 2 }]
+        }
+        {
+            id: "1AA1000000004040"
+            title: "Reconocimiento desde altura"
+            description: ["Consigue un catalejo para observar tejados y calles lejanas.", "", "Pago previsto: 10 € (pendiente de habilitar)."]
+            x: 6.0d
+            y: 0.0d
+            dependencies: ["1AA1000000004030"]
+            tasks: [{ id: "1AA1000000004041", type: "item", item: "minecraft:spyglass", count: 1L, consume_items: false }]
+            rewards: [{ id: "1AA1000000004048", type: "item", item: "minecraft:golden_carrot", count: 3 }]
+        }
+        {
+            id: "1AA1000000004050"
+            title: "Reconocimiento nocturno"
+            description: ["Lleva luz y despeja una ruta para el grupo de reconocimiento.", "", "Pago previsto: 15 € (pendiente de habilitar)."]
+            x: 8.0d
+            y: 0.0d
+            dependencies: ["1AA1000000004040", "1AA1000000001110"]
+            tasks: [{ id: "1AA1000000004051", type: "item", item: "minecraft:lantern", count: 1L, consume_items: false }, { id: "1AA1000000004052", type: "kill", entity: "minecraft:zombie", value: 8L }]
+            rewards: [{ id: "1AA1000000004058", type: "item", item: "firstaid:plaster", count: 3 }]
+        }
+        {
+            id: "1AA1000000004060"
+            title: "Cuaderno de rutas"
+            description: ["Lleva un cuaderno y una segunda copia del mapa para el refugio.", "", "Pago previsto: 20 € (pendiente de habilitar)."]
+            x: 10.0d
+            y: 0.0d
+            dependencies: ["1AA1000000004050"]
+            tasks: [{ id: "1AA1000000004061", type: "item", item: "minecraft:writable_book", count: 1L, consume_items: false }, { id: "1AA1000000004062", type: "item", item: "minecraft:filled_map", count: 2L, consume_items: false }]
+            rewards: [{ id: "1AA1000000004068", type: "item", item: "minecraft:golden_apple", count: 1 }]
+        }
+    ]
+}

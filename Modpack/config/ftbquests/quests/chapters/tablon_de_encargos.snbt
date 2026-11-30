@@ -1,0 +1,155 @@
+{
+    id: "1AA1000000000501"
+    group: "1AA1000000000500"
+    filename: "tablon_de_encargos"
+    title: "Contratos del refugio"
+    icon: "minecraft:writable_book"
+    order_index: 0
+    default_quest_shape: "square"
+    hide_quest_until_deps_visible: true
+    quests: [
+        {
+            id: "1BB2050000000100"
+            title: "Registro de voluntarios"
+            description: ["Confirma que quieres aceptar encargos del tablón.","","Pago previsto: 2 € (pendiente de habilitar)."]
+            x: 0.0d
+            y: 0.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2010000001000"]
+            hide_until_deps_complete: true
+            tasks: [{ id: "1BB2050000000110", type: "checkmark", title: "Confirmar en la PDA" }]
+            rewards: [{ id:"1BB2050000000120", type:"item", item:"minecraft:bread", count:3, team_reward:false }]
+        }
+        {
+            id: "1BB2050000000200"
+            title: "Control del perímetro"
+            description: ["Elimina ocho zombis cerca de las rutas de abastecimiento.","","Pago previsto: 5 € (pendiente de habilitar)."]
+            x: 2.0d
+            y: -3.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2050000000100"]
+            
+            tasks: [{ id: "1BB2050000000210", type:"kill", entity:"minecraft:zombie", value:8L }]
+            rewards: [{ id:"1BB2050000000220", type:"item", item:"firstaid:bandage", count:2, team_reward:false }]
+        }
+        {
+            id: "1BB2050000000300"
+            title: "Turno de cocina"
+            description: ["Entrega comida para los equipos que vuelven de patrulla.","","Pago previsto: 10 € (pendiente de habilitar)."]
+            x: 2.0d
+            y: 0.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2050000000100"]
+            
+            tasks: [{ id: "1BB2050000000310", type:"item", item:"minecraft:cooked_beef", count:6L, consume_items:true }]
+            rewards: [{ id:"1BB2050000000320", type:"item", item:"minecraft:baked_potato", count:12, team_reward:false }]
+        }
+        {
+            id: "1BB2050000000400"
+            title: "Material de obra"
+            description: ["Entrega madera para reparar barreras del refugio.","","Pago previsto: 8 € (pendiente de habilitar)."]
+            x: 2.0d
+            y: 3.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2050000000100"]
+            
+            tasks: [{ id: "1BB2050000000410", type:"item", item:"minecraft:oak_log", count:12L, consume_items:true }]
+            rewards: [{ id:"1BB2050000000420", type:"item", item:"minecraft:lantern", count:2, team_reward:false }]
+        }
+        {
+            id: "1BB2050000000500"
+            title: "Barrido del barrio"
+            description: ["Reduce la presión de infectados antes del siguiente relevo.","","Pago previsto: 15 € (pendiente de habilitar)."]
+            x: 4.0d
+            y: -3.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2050000000200"]
+            
+            tasks: [{ id: "1BB2050000000510", type:"kill", entity:"minecraft:zombie", value:16L }]
+            rewards: [{ id:"1BB2050000000520", type:"item", item:"firstaid:plaster", count:3, team_reward:false }]
+        }
+        {
+            id: "1BB2050000000600"
+            title: "Despensa de emergencia"
+            description: ["Entrega patatas y trigo para reponer las reservas comunes.","","Pago previsto: 12 € (pendiente de habilitar)."]
+            x: 4.0d
+            y: 0.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2050000000300"]
+            
+            tasks: [{ id: "1BB2050000000610", type:"item", item:"minecraft:baked_potato", count:12L, consume_items:true }, { id: "1BB2050000000611", type:"item", item:"minecraft:wheat", count:10L, consume_items:true }]
+            rewards: [{ id:"1BB2050000000620", type:"item", item:"minecraft:golden_carrot", count:5, team_reward:false }]
+        }
+        {
+            id: "1BB2050000000700"
+            title: "Recuperación de metal"
+            description: ["Entrega hierro y cobre al encargado del taller.","","Pago previsto: 15 € (pendiente de habilitar)."]
+            x: 4.0d
+            y: 3.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2050000000400"]
+            
+            tasks: [{ id: "1BB2050000000710", type:"item", item:"minecraft:iron_ingot", count:6L, consume_items:true }, { id: "1BB2050000000711", type:"item", item:"minecraft:copper_ingot", count:10L, consume_items:true }]
+            rewards: [{ id:"1BB2050000000720", type:"item", item:"firstaid:bandage", count:4, team_reward:false }]
+        }
+        {
+            id: "1BB2050000000800"
+            title: "Contención"
+            description: ["Despeja a los infectados y repón las luces del perímetro.","","Pago previsto: 20 € (pendiente de habilitar)."]
+            x: 6.0d
+            y: -3.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2050000000500"]
+            
+            tasks: [{ id: "1BB2050000000810", type:"kill", entity:"minecraft:zombie", value:24L }, { id: "1BB2050000000811", type:"item", item:"minecraft:torch", count:12L, consume_items:true }]
+            rewards: [{ id:"1BB2050000000820", type:"item", item:"minecraft:golden_apple", count:1, team_reward:false }]
+        }
+        {
+            id: "1BB2050000000900"
+            title: "Suministros para la enfermería"
+            description: ["Entrega material médico y comida para la sala de recuperación.","","Pago previsto: 18 € (pendiente de habilitar)."]
+            x: 6.0d
+            y: 0.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2050000000600"]
+            
+            tasks: [{ id: "1BB2050000000910", type:"item", item:"firstaid:bandage", count:6L, consume_items:true }, { id: "1BB2050000000911", type:"item", item:"minecraft:cooked_beef", count:6L, consume_items:true }]
+            rewards: [{ id:"1BB2050000000920", type:"item", item:"minecraft:golden_carrot", count:8, team_reward:false }]
+        }
+        {
+            id: "1BB2050000001000"
+            title: "Reserva técnica"
+            description: ["Entrega componentes para reparar los equipos del refugio.","","Pago previsto: 18 € (pendiente de habilitar)."]
+            x: 6.0d
+            y: 3.0d
+            shape: "square"
+            size: 1.0d
+            dependencies: ["1BB2050000000700"]
+            
+            tasks: [{ id: "1BB2050000001010", type:"item", item:"minecraft:redstone", count:10L, consume_items:true }, { id: "1BB2050000001011", type:"item", item:"minecraft:copper_ingot", count:12L, consume_items:true }]
+            rewards: [{ id:"1BB2050000001020", type:"item", item:"firstaid:plaster", count:4, team_reward:false }]
+        }
+        {
+            id: "1BB2050000001100"
+            title: "Prioridad del refugio"
+            description: ["Completa las tres líneas de encargos antes de aceptar la última retirada.","","Pago previsto: 35 € (pendiente de habilitar)."]
+            x: 8.0d
+            y: 0.0d
+            shape: "diamond"
+            size: 1.45d
+            dependencies: ["1BB2050000000800","1BB2050000000900","1BB2050000001000"]
+            
+            tasks: [{ id: "1BB2050000001110", type:"kill", entity:"minecraft:zombie", value:30L }]
+            rewards: [{ id:"1BB2050000001120", type:"item", item:"minecraft:golden_apple", count:2, team_reward:false }]
+        }
+    ]
+}

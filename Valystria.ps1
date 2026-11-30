@@ -13,6 +13,7 @@
 # Interfaz Valystria 19
 # Interfaz Valystria 20
 # Interfaz Valystria 21
+# Interfaz Valystria 22
 $ErrorActionPreference = 'Stop'
 
 function Get-LauncherFileHash([string]$LiteralPath) {
@@ -516,7 +517,7 @@ $launchBar.Visible = $launchLabel.Visible = $false
 $launchStages = @('Comprobando el modpack…','Preparando Python…','Comprobando dependencias…','Preparando Minecraft y Java…','Comprobando Forge…','Abriendo Minecraft…')
 $webRevision = '20'
 $webHashes = @{
-    'Muestra Valystria.html' = '9553BF5F87FD905AC487BFBAD87F948B6BFE36199C2B9C1D50FA635371149205'
+    'Muestra Valystria.html' = 'DB17C2A7E798BF7D772F027431D387BA0D4C08260E63D6436FA2182D14650AB7'
     'OutbreakWebView.cs' = 'DF724EEEB8BD71FDB0944B05C6BEE0899E902BF4A30013B3604BF306B480EAA5'
     'outbreak-eclipse.png' = '707A8BB1AB4DA586F7078F776BA6D36383E0F388701E10C2C0324DAF398CC94C'
     'outbreak-trailer.mp4' = '95E72190D5EE53AA0D4EF86C67FFD8EF27F03B5C95087AC7E4102066A12378FA'
@@ -550,7 +551,7 @@ function Get-WebAssets {
         $embedded = Join-Path $LauncherDirectory $name
         $temp = Join-Path $path ([guid]::NewGuid().ToString())
         try {
-            if (Test-Path -LiteralPath $embedded) { [IO.File]::Copy($embedded,$temp) }
+            if ((Test-Path -LiteralPath $embedded) -and (Get-LauncherFileHash -LiteralPath $embedded).Hash -eq $expected) { [IO.File]::Copy($embedded,$temp) }
             else {
                 $sub = if ($name -like '*WebView2*.dll') { 'WebView2/' } else { '' }
                 $uri = 'https://raw.githubusercontent.com/TheNacht/Launcher-Valystria/main/' + $sub + [uri]::EscapeDataString($name)
@@ -595,7 +596,14 @@ function Start-WebInterface {
         $work = [Windows.Forms.Screen]::FromControl($form).WorkingArea
         $form.ClientSize = [Drawing.Size]::new([Math]::Min(1240,$work.Width-70),[Math]::Min(785,$work.Height-85))
 
+        # Keep the fallback controls covered through the initial WebView composition.
+        $script:webCover = New-Object Windows.Forms.Panel
+        $webCover.BackColor = [Drawing.Color]::FromArgb(21,13,20)
+        $webCover.Dock = 'Fill'
+        $form.Controls.Add($webCover)
+        $webCover.BringToFront()
         $script:webView = New-Object OutbreakWebView
+        $webView.DefaultBackgroundColor = $webCover.BackColor
         $webView.Dock = 'Fill'
         $webView.Visible = $false
         $form.Controls.Add($webView)
@@ -607,6 +615,7 @@ function Start-WebInterface {
                 $webTimer.Stop()
                 if ($script:webInit.IsFaulted) { $status.Text = $script:webInit.Exception.GetBaseException().Message }
                 $webView.Dispose()
+                $webCover.Dispose()
                 $script:webView = $null
                 $form.FormBorderStyle = 'None'
                 $form.MinimumSize = [Drawing.Size]::Empty
@@ -622,12 +631,18 @@ function Start-WebInterface {
                     $request = $raw | ConvertFrom-Json
                     if ($request.type -eq 'ready') {
                         $script:webReady = $true
+                        $premiumProfile = Join-Path $settingsDir 'perfil-premium.txt'
+                        $premiumName = if (!$config.local -and (Test-Path -LiteralPath $premiumProfile)) {
+                            (Get-Content -LiteralPath $premiumProfile -Raw -Encoding UTF8).Trim()
+                        } else { '' }
                         Send-WebState @{
+                            premiumName=[string]$premiumName
                             type='ready'; name=[string]$config.nombre; ram=$config.ramGB; ramLimit=$ramLimit
                             width=$config.width; height=$config.height; language=$config.language
                             fullscreen=$config.fullscreen; scale=$config.guiScale; premium=(!$config.local -and $config.cliente)
                         }
                         $webView.Visible = $true
+                        $webView.BringToFront()
                         Complete-LauncherStartup
                     } elseif ($request.type -in 'save','play','connect' -and $play.Enabled) {
                         Set-WebGameSettings $request
@@ -649,6 +664,12 @@ function Start-WebInterface {
         })
         $script:assetsPath = $assets
     } catch {
+        if ($script:webView) { $webView.Dispose() }
+        if ($script:webCover) { $webCover.Dispose() }
+        if ($script:webTimer) { $webTimer.Dispose(); $script:webTimer = $null }
+        $form.FormBorderStyle = 'None'
+        $form.MinimumSize = [Drawing.Size]::Empty
+        $form.ClientSize = [Drawing.Size]::new(936,548)
         $status.Text = "Interfaz web no disponible. $($_.Exception.Message)"
     }
 }
@@ -713,7 +734,7 @@ $launchTimer.Add_Tick({
         if ($launchWorker.HadErrors -and $launchWorker.Streams.Error.Count) { throw $launchWorker.Streams.Error[0] }
         if ($script:launchAction -eq 'connect') {
             $premiumName = Get-Content (Join-Path $settingsDir 'perfil-premium.txt') -Raw -Encoding UTF8
-            Send-WebState @{type='connected'; action='connect'; text="Cuenta conectada: $premiumName"}
+            Send-WebState @{type='connected'; action='connect'; name=$premiumName; text="Cuenta conectada: $premiumName"}
         } else { $form.Close() }
     } catch {
         Select-LauncherTab 'Inicio'
@@ -758,50 +779,110 @@ $play = Add-Button 'JUGAR' 38 426 208 {
     }
 }
 $engine = @"
-import hashlib, json, os, shutil, subprocess, sys, uuid, webbrowser
+import hashlib, hmac, json, os, shutil, subprocess, sys, time, uuid, webbrowser
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import keyring
 import minecraft_launcher_lib as mc
-from minecraft_launcher_lib.exceptions import InvalidRefreshToken
+from minecraft_launcher_lib.exceptions import AccountNotOwnMinecraft, AzureAppNotPermitted, InvalidRefreshToken
 
 def account(client):
     auth = mc.microsoft_account
     service = "Valystria Outbreak"
+
+    def complete(operation):
+        try:
+            profile = operation()
+        except AzureAppNotPermitted as exc:
+            raise RuntimeError("Minecraft rechazó el acceso de esta aplicación. Comprueba que el ID aprobado es el del launcher.") from exc
+        except AccountNotOwnMinecraft as exc:
+            raise RuntimeError("Esta cuenta no tiene un perfil de Minecraft Java. Revisa qué cuenta usaste en Microsoft.") from exc
+        except InvalidRefreshToken:
+            raise
+        except Exception as exc:
+            raise RuntimeError("No se pudo verificar el perfil con Microsoft y Minecraft. Inténtalo de nuevo.") from exc
+        keyring.set_password(service, client, profile["refresh_token"])
+        return profile
+
     refresh = keyring.get_password(service, client)
     if refresh:
         try:
-            data = auth.complete_refresh(client, None, None, refresh)
+            return complete(lambda: auth.complete_refresh(client, None, None, refresh))
         except InvalidRefreshToken:
             pass
-        else:
-            keyring.set_password(service, client, data["refresh_token"])
-            return data
+
     class Callback(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
-        def do_GET(self):
-            if urlsplit(self.path).path != "/callback":
-                self.send_error(404)
-                return
-            server.reply = redirect + "?" + urlsplit(self.path).query
-            self.send_response(200)
+
+        def respond(self, status, text="", location=None):
+            data = text.encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            if location:
+                self.send_header("Location", location)
             self.end_headers()
-            self.wfile.write(b"Ya puedes volver a Valystria Outbreak.")
+            if data:
+                self.wfile.write(data)
+
+        def do_GET(self):
+            path = urlsplit(self.path)
+            if path.path == "/resultado" and server.finished:
+                self.respond(200, server.result)
+                server.result_seen = True
+                return
+            if path.path != "/callback" or server.code or server.denied:
+                self.respond(404)
+                return
+            query = parse_qs(path.query)
+            received = query.get("state", [])
+            if len(received) != 1 or not hmac.compare_digest(received[0].encode(), state.encode()):
+                self.respond(400, "La solicitud no corresponde a este inicio de sesión.")
+                return
+            if query.get("error"):
+                server.denied = True
+            else:
+                try:
+                    server.code = auth.parse_auth_code_url(redirect + "?" + path.query, state)
+                except (KeyError, ValueError):
+                    self.respond(400, "Microsoft no devolvió un código de autorización válido.")
+                    return
+            self.respond(303, location="http://127.0.0.1:%d/resultado" % server.server_port)
+
     with HTTPServer(("127.0.0.1", 0), Callback) as server:
         redirect = "http://localhost:%d/callback" % server.server_port
         url, state, verifier = auth.get_secure_login_data(client, redirect)
-        server.timeout = 180
-        server.reply = None
-        webbrowser.open(url)
-        server.handle_request()
-        if not server.reply:
-            raise RuntimeError("Inicio de sesion cancelado o caducado.")
-        code = auth.parse_auth_code_url(server.reply, state)
-    data = auth.complete_login(client, None, redirect, code, verifier)
-    keyring.set_password(service, client, data["refresh_token"])
-    return data
+        server.code = None
+        server.denied = server.finished = server.result_seen = False
+        if not webbrowser.open(url):
+            raise RuntimeError("No se pudo abrir el navegador para conectar Microsoft.")
+        deadline = time.monotonic() + 180
+        while not server.code and not server.denied:
+            server.timeout = max(0, deadline - time.monotonic())
+            if not server.timeout:
+                raise RuntimeError("El inicio de sesión caducó. Pulsa Conectar Microsoft para volver a intentarlo.")
+            server.handle_request()
+
+        try:
+            if server.denied:
+                raise RuntimeError("Microsoft canceló o rechazó la autorización.")
+            profile = complete(lambda: auth.complete_login(client, None, redirect, server.code, verifier))
+        except Exception:
+            server.result = "No se pudo conectar la cuenta. Vuelve a Valystria Outbreak para ver el motivo."
+            raise
+        else:
+            server.result = "Cuenta conectada. Puedes cerrar esta pestaña y volver a Valystria Outbreak."
+            return profile
+        finally:
+            server.finished = True
+            deadline = time.monotonic() + 6
+            while not server.result_seen and time.monotonic() < deadline:
+                server.timeout = max(0, deadline - time.monotonic())
+                server.handle_request()
 
 def save_game_options(game, config):
     path = game / "options.txt"

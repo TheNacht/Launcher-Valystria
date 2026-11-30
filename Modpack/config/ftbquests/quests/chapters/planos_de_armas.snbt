@@ -1,0 +1,181 @@
+{
+    id: "1AA1000000000301"
+    group: "1AA1000000000300"
+    filename: "planos_de_armas"
+    title: "Armería · Expedientes"
+    icon: "minecraft:crossbow"
+    order_index: 0
+    default_quest_shape: "hexagon"
+    hide_quest_until_deps_visible: true
+    quests: [
+        {
+            id: "1BB2030000000100"
+            title: "Entrega de taller"
+            description: ["Prepara una mesa y material para el banco de mantenimiento.","","Pago previsto: 5 € (pendiente de habilitar)."]
+            x: 0.0d
+            y: 0.0d
+            shape: "hexagon"
+            size: 1.0d
+            dependencies: ["1BB2010000001000"]
+            hide_until_deps_complete: true
+            tasks: [{ id: "1BB2030000000110", type:"item", item:"minecraft:crafting_table", count:1L, consume_items:false }, { id: "1BB2030000000111", type:"item", item:"minecraft:iron_ingot", count:4L, consume_items:false }]
+            rewards: [{ id:"1BB2030000000120", type:"item", item:"minecraft:copper_ingot", count:6, team_reward:false }]
+        }
+        {
+            id: "1BB2030000000200"
+            title: "Reserva de 9 mm"
+            description: ["Reúne insumos para reponer munición y conserva las primeras cargas para emergencias.","","Pago previsto: 8 € (pendiente de habilitar)."]
+            x: 2.0d
+            y: 0.0d
+            shape: "hexagon"
+            size: 1.0d
+            dependencies: ["1BB2030000000100"]
+            
+            tasks: [{ id: "1BB2030000000210", type:"item", item:"minecraft:gunpowder", count:4L, consume_items:false }, { id: "1BB2030000000211", type:"item", item:"minecraft:copper_ingot", count:4L, consume_items:false }]
+            rewards: [{ id:"1BB2030000000220", type:"item", item:{id:"tacz:ammo", Count:1b, tag:{AmmoId:"tacz:9mm"}}, count:17, team_reward:false }]
+        }
+        {
+            id: "1BB2030000000300"
+            title: "Inventario de comisaría"
+            description: ["Reúne papel y piezas de recambio para el expediente de escopeta.","","Pago previsto: 8 € (pendiente de habilitar)."]
+            x: 4.0d
+            y: -2.0d
+            shape: "hexagon"
+            size: 1.0d
+            dependencies: ["1BB2030000000200"]
+            
+            tasks: [{ id: "1BB2030000000310", type:"item", item:"minecraft:paper", count:6L, consume_items:false }, { id: "1BB2030000000311", type:"item", item:"minecraft:iron_nugget", count:12L, consume_items:false }]
+            rewards: [{ id:"1BB2030000000320", type:"item", item:"firstaid:bandage", count:3, team_reward:false }]
+        }
+        {
+            id: "1BB2030000000400"
+            title: "Acceso al depósito"
+            description: ["Despeja a los infectados antes de revisar el material de la comisaría.","","Pago previsto: 12 € (pendiente de habilitar)."]
+            x: 6.0d
+            y: -3.0d
+            shape: "hexagon"
+            size: 1.0d
+            dependencies: ["1BB2030000000300"]
+            
+            tasks: [{ id: "1BB2030000000410", type:"kill", entity:"minecraft:zombie", value:10L }]
+            rewards: [{ id:"1BB2030000000420", type:"item", item:"minecraft:cooked_beef", count:5, team_reward:false }]
+        }
+        {
+            id: "1BB2030000000500"
+            title: "Plano M870"
+            description: ["Entrega un lote de componentes para recuperar el plano de la escopeta M870.","","Pago previsto: 15 € (pendiente de habilitar)."]
+            x: 8.0d
+            y: -3.0d
+            shape: "diamond"
+            size: 1.45d
+            dependencies: ["1BB2030000000400"]
+            
+            tasks: [{ id: "1BB2030000000510", type:"item", item:"minecraft:iron_ingot", count:6L, consume_items:true }, { id: "1BB2030000000511", type:"item", item:"minecraft:gunpowder", count:5L, consume_items:true }]
+            rewards: [{ id:"1BB2030000000520", type:"item", item:{id:"taczblueprints:blueprint_shotgun", Count:1b, tag:{GunId:"tacz:m870"}}, count:1, team_reward:false }]
+        }
+        {
+            id: "1BB2030000000600"
+            title: "Ruta del convoy"
+            description: ["Prepara material para seguir la ruta del convoy desaparecido.","","Pago previsto: 8 € (pendiente de habilitar)."]
+            x: 4.0d
+            y: 2.0d
+            shape: "hexagon"
+            size: 1.0d
+            dependencies: ["1BB2030000000200"]
+            
+            tasks: [{ id: "1BB2030000000610", type:"item", item:"minecraft:filled_map", count:1L, consume_items:false }, { id: "1BB2030000000611", type:"item", item:"minecraft:compass", count:1L, consume_items:false }]
+            rewards: [{ id:"1BB2030000000620", type:"item", item:"minecraft:torch", count:16, team_reward:false }]
+        }
+        {
+            id: "1BB2030000000700"
+            title: "Puesto de inspección"
+            description: ["Despeja los accesos que bloquean la recuperación del convoy.","","Pago previsto: 12 € (pendiente de habilitar)."]
+            x: 6.0d
+            y: 3.0d
+            shape: "hexagon"
+            size: 1.0d
+            dependencies: ["1BB2030000000600"]
+            
+            tasks: [{ id: "1BB2030000000710", type:"kill", entity:"minecraft:zombie", value:12L }]
+            rewards: [{ id:"1BB2030000000720", type:"item", item:"firstaid:plaster", count:3, team_reward:false }]
+        }
+        {
+            id: "1BB2030000000800"
+            title: "Plano MP5"
+            description: ["Entrega repuestos para restaurar la documentación del subfusil MP5.","","Pago previsto: 15 € (pendiente de habilitar)."]
+            x: 8.0d
+            y: 3.0d
+            shape: "diamond"
+            size: 1.45d
+            dependencies: ["1BB2030000000700"]
+            
+            tasks: [{ id: "1BB2030000000810", type:"item", item:"minecraft:copper_ingot", count:8L, consume_items:true }, { id: "1BB2030000000811", type:"item", item:"minecraft:redstone", count:4L, consume_items:true }]
+            rewards: [{ id:"1BB2030000000820", type:"item", item:{id:"taczblueprints:blueprint_smg", Count:1b, tag:{GunId:"tacz:hk_mp5a5"}}, count:1, team_reward:false }]
+        }
+        {
+            id: "1BB2030000000900"
+            title: "Inventario restringido"
+            description: ["Prepara equipo de reconocimiento y recupera material de las zonas de riesgo.","","Pago previsto: 15 € (pendiente de habilitar)."]
+            x: 10.0d
+            y: 0.0d
+            shape: "hexagon"
+            size: 1.0d
+            dependencies: ["1BB2030000000500","1BB2030000000800"]
+            
+            tasks: [{ id: "1BB2030000000910", type:"item", item:"minecraft:spyglass", count:1L, consume_items:false }, { id: "1BB2030000000911", type:"kill", entity:"minecraft:zombie", value:16L }]
+            rewards: [{ id:"1BB2030000000920", type:"item", item:"minecraft:golden_carrot", count:6, team_reward:false }]
+        }
+        {
+            id: "1BB2030000001000"
+            title: "Plano AK-47"
+            description: ["Entrega acero y material de mantenimiento para recuperar el expediente del AK-47.","","Pago previsto: 25 € (pendiente de habilitar)."]
+            x: 12.0d
+            y: -2.0d
+            shape: "diamond"
+            size: 1.45d
+            dependencies: ["1BB2030000000900"]
+            
+            tasks: [{ id: "1BB2030000001010", type:"item", item:"minecraft:iron_ingot", count:12L, consume_items:true }, { id: "1BB2030000001011", type:"item", item:"minecraft:charcoal", count:8L, consume_items:true }]
+            rewards: [{ id:"1BB2030000001020", type:"item", item:{id:"taczblueprints:blueprint_rifle", Count:1b, tag:{GunId:"tacz:ak47"}}, count:1, team_reward:false }]
+        }
+        {
+            id: "1BB2030000001100"
+            title: "Plano M4A1"
+            description: ["Entrega cobre y circuitos básicos para restaurar el archivo de la M4A1.","","Pago previsto: 25 € (pendiente de habilitar)."]
+            x: 12.0d
+            y: 2.0d
+            shape: "diamond"
+            size: 1.45d
+            dependencies: ["1BB2030000000900"]
+            
+            tasks: [{ id: "1BB2030000001110", type:"item", item:"minecraft:copper_ingot", count:16L, consume_items:true }, { id: "1BB2030000001111", type:"item", item:"minecraft:redstone", count:10L, consume_items:true }]
+            rewards: [{ id:"1BB2030000001120", type:"item", item:{id:"taczblueprints:blueprint_rifle", Count:1b, tag:{GunId:"tacz:m4a1"}}, count:1, team_reward:false }]
+        }
+        {
+            id: "1BB2030000001200"
+            title: "Observación de larga distancia"
+            description: ["Prepara instrumentación y elimina infectados para asegurar la retirada.","","Pago previsto: 25 € (pendiente de habilitar)."]
+            x: 14.0d
+            y: 0.0d
+            shape: "hexagon"
+            size: 1.0d
+            dependencies: ["1BB2030000001000","1BB2030000001100"]
+            
+            tasks: [{ id: "1BB2030000001210", type:"item", item:"minecraft:spyglass", count:1L, consume_items:false }, { id: "1BB2030000001211", type:"kill", entity:"minecraft:zombie", value:20L }]
+            rewards: [{ id:"1BB2030000001220", type:"item", item:"minecraft:golden_apple", count:1, team_reward:false }]
+        }
+        {
+            id: "1BB2030000001300"
+            title: "Plano M700"
+            description: ["Entrega el material para cerrar el último expediente de precisión.","","Pago previsto: 35 € (pendiente de habilitar)."]
+            x: 16.0d
+            y: 0.0d
+            shape: "diamond"
+            size: 1.45d
+            dependencies: ["1BB2030000001200"]
+            
+            tasks: [{ id: "1BB2030000001310", type:"item", item:"minecraft:iron_ingot", count:16L, consume_items:true }, { id: "1BB2030000001311", type:"item", item:"minecraft:amethyst_shard", count:4L, consume_items:true }]
+            rewards: [{ id:"1BB2030000001320", type:"item", item:{id:"taczblueprints:blueprint_sniper", Count:1b, tag:{GunId:"tacz:m700"}}, count:1, team_reward:false }]
+        }
+    ]
+}

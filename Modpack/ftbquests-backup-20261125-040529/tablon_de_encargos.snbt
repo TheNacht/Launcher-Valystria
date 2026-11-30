@@ -1,0 +1,70 @@
+{
+    id: "1AA1000000000501"
+    group: "1AA1000000000500"
+    filename: "tablon_de_encargos"
+    title: "Tablón de encargos"
+    icon: "minecraft:writable_book"
+    order_index: 0
+    quests: [
+        {
+            id: "1AA1000000005010"
+            title: "Reducir la presión"
+            description: ["Elimina ocho zombis en los alrededores.", "", "Pago previsto: 5 € (pendiente de habilitar)."]
+            x: 0.0d
+            y: 0.0d
+            dependencies: ["1AA1000000000010"]
+            tasks: [{ id: "1AA1000000005011", type: "kill", entity: "minecraft:zombie", value: 8L }]
+            rewards: [{ id: "1AA1000000005018", type: "item", item: "minecraft:cooked_beef", count: 4 }]
+        }
+        {
+            id: "1AA1000000005020"
+            title: "Leña para el refugio"
+            description: ["Entrega ocho troncos de roble para reponer el depósito.", "", "Pago previsto: 5 € (pendiente de habilitar)."]
+            x: 2.0d
+            y: 0.0d
+            dependencies: ["1AA1000000005010"]
+            tasks: [{ id: "1AA1000000005021", type: "item", item: "minecraft:oak_log", count: 8L, consume_items: true }]
+            rewards: [{ id: "1AA1000000005028", type: "item", item: "minecraft:torch", count: 16 }]
+        }
+        {
+            id: "1AA1000000005030"
+            title: "Cocina de campaña"
+            description: ["Entrega carne cocinada para el turno de guardia.", "", "Pago previsto: 10 € (pendiente de habilitar)."]
+            x: 4.0d
+            y: 0.0d
+            dependencies: ["1AA1000000005020"]
+            tasks: [{ id: "1AA1000000005031", type: "item", item: "minecraft:cooked_beef", count: 6L, consume_items: true }]
+            rewards: [{ id: "1AA1000000005038", type: "item", item: "firstaid:bandage", count: 3 }]
+        }
+        {
+            id: "1AA1000000005040"
+            title: "Recuperación de metal"
+            description: ["Entrega materias primas al taller a cambio de material médico.", "", "Pago previsto: 15 € (pendiente de habilitar)."]
+            x: 6.0d
+            y: 0.0d
+            dependencies: ["1AA1000000005030", "1AA1000000003010"]
+            tasks: [{ id: "1AA1000000005041", type: "item", item: "minecraft:copper_ingot", count: 8L, consume_items: true }, { id: "1AA1000000005042", type: "item", item: "minecraft:iron_ingot", count: 4L, consume_items: true }]
+            rewards: [{ id: "1AA1000000005048", type: "item", item: "firstaid:plaster", count: 4 }]
+        }
+        {
+            id: "1AA1000000005050"
+            title: "Abastecer la enfermería"
+            description: ["Entrega un lote de vendas y comida para pacientes.", "", "Pago previsto: 15 € (pendiente de habilitar)."]
+            x: 6.0d
+            y: 2.0d
+            dependencies: ["1AA1000000005030", "1AA1000000002020"]
+            tasks: [{ id: "1AA1000000005051", type: "item", item: "firstaid:bandage", count: 5L, consume_items: true }, { id: "1AA1000000005052", type: "item", item: "minecraft:baked_potato", count: 6L, consume_items: true }]
+            rewards: [{ id: "1AA1000000005058", type: "item", item: "minecraft:golden_carrot", count: 6 }]
+        }
+        {
+            id: "1AA1000000005060"
+            title: "Limpieza del perímetro"
+            description: ["Despeja el perímetro y entrega material para mantenerlo iluminado.", "", "Pago previsto: 30 € (pendiente de habilitar)."]
+            x: 10.0d
+            y: 0.0d
+            dependencies: ["1AA1000000005040", "1AA1000000005050"]
+            tasks: [{ id: "1AA1000000005061", type: "kill", entity: "minecraft:zombie", value: 24L }, { id: "1AA1000000005062", type: "item", item: "minecraft:torch", count: 12L, consume_items: true }]
+            rewards: [{ id: "1AA1000000005068", type: "item", item: "minecraft:golden_apple", count: 2 }]
+        }
+    ]
+}

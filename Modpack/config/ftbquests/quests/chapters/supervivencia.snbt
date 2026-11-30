@@ -1,0 +1,168 @@
+{
+    id: "1AA1000000000201"
+    group: "1AA1000000000200"
+    filename: "supervivencia"
+    title: "Supervivencia básica"
+    icon: "firstaid:bandage"
+    order_index: 0
+    default_quest_shape: "circle"
+    hide_quest_until_deps_visible: true
+    quests: [
+        {
+            id: "1BB2020000000100"
+            title: "Equipo mínimo"
+            description: ["Prepara comida y agua para salir del refugio.","","Pago previsto: 3 € (pendiente de habilitar)."]
+            x: 0.0d
+            y: 2.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2010000001000"]
+            hide_until_deps_complete: true
+            tasks: [{ id: "1BB2020000000110", type:"item", item:"minecraft:bread", count:4L, consume_items:false }, { id: "1BB2020000000111", type:"item", item:"minecraft:water_bucket", count:1L, consume_items:false }]
+            rewards: [{ id:"1BB2020000000120", type:"item", item:"minecraft:baked_potato", count:8, team_reward:false }]
+        }
+        {
+            id: "1BB2020000000200"
+            title: "Raciones del turno"
+            description: ["Lleva comida cocinada para una patrulla corta.","","Pago previsto: 5 € (pendiente de habilitar)."]
+            x: -2.0d
+            y: 0.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000100"]
+            
+            tasks: [{ id: "1BB2020000000210", type:"item", item:"minecraft:cooked_beef", count:4L, consume_items:false }]
+            rewards: [{ id:"1BB2020000000220", type:"item", item:"minecraft:lantern", count:2, team_reward:false }]
+        }
+        {
+            id: "1BB2020000000300"
+            title: "Botiquín individual"
+            description: ["Prepara cuatro vendas de First Aid.","","Pago previsto: 5 € (pendiente de habilitar)."]
+            x: 0.0d
+            y: 0.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000100"]
+            
+            tasks: [{ id: "1BB2020000000310", type:"item", item:"firstaid:bandage", count:4L, consume_items:false }]
+            rewards: [{ id:"1BB2020000000320", type:"item", item:"firstaid:plaster", count:2, team_reward:false }]
+        }
+        {
+            id: "1BB2020000000400"
+            title: "Luz para volver"
+            description: ["Prepara iluminación duradera para marcar la vuelta.","","Pago previsto: 5 € (pendiente de habilitar)."]
+            x: 2.0d
+            y: 0.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000100"]
+            
+            tasks: [{ id: "1BB2020000000410", type:"item", item:"minecraft:lantern", count:3L, consume_items:false }]
+            rewards: [{ id:"1BB2020000000420", type:"item", item:"minecraft:torch", count:16, team_reward:false }]
+        }
+        {
+            id: "1BB2020000000500"
+            title: "Cocina de reserva"
+            description: ["Entrega patatas cocinadas para el turno de mañana.","","Pago previsto: 8 € (pendiente de habilitar)."]
+            x: -4.0d
+            y: -2.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000200"]
+            
+            tasks: [{ id: "1BB2020000000510", type:"item", item:"minecraft:baked_potato", count:8L, consume_items:true }]
+            rewards: [{ id:"1BB2020000000520", type:"item", item:"minecraft:cooked_beef", count:6, team_reward:false }]
+        }
+        {
+            id: "1BB2020000000600"
+            title: "Mesa de cultivo"
+            description: ["Monta una reserva de semillas y una herramienta de cultivo.","","Pago previsto: 5 € (pendiente de habilitar)."]
+            x: -2.0d
+            y: -2.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000200"]
+            
+            tasks: [{ id: "1BB2020000000610", type:"item", item:"minecraft:wheat_seeds", count:8L, consume_items:false }, { id: "1BB2020000000611", type:"item", item:"minecraft:stone_hoe", count:1L, consume_items:false }]
+            rewards: [{ id:"1BB2020000000620", type:"item", item:"minecraft:bone_meal", count:8, team_reward:false }]
+        }
+        {
+            id: "1BB2020000000700"
+            title: "Triage de campaña"
+            description: ["Prepara vendas y apósitos para tratar lesiones distintas.","","Pago previsto: 10 € (pendiente de habilitar)."]
+            x: 0.0d
+            y: -2.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000300"]
+            
+            tasks: [{ id: "1BB2020000000710", type:"item", item:"firstaid:bandage", count:5L, consume_items:false }, { id: "1BB2020000000711", type:"item", item:"firstaid:plaster", count:3L, consume_items:false }]
+            rewards: [{ id:"1BB2020000000720", type:"item", item:"minecraft:golden_carrot", count:4, team_reward:false }]
+        }
+        {
+            id: "1BB2020000000800"
+            title: "Casco de patrulla"
+            description: ["Consigue un casco resistente para tus salidas.","","Pago previsto: 8 € (pendiente de habilitar)."]
+            x: 2.0d
+            y: -2.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000400"]
+            
+            tasks: [{ id: "1BB2020000000810", type:"item", item:"minecraft:iron_helmet", count:1L, consume_items:false }]
+            rewards: [{ id:"1BB2020000000820", type:"item", item:"firstaid:bandage", count:3, team_reward:false }]
+        }
+        {
+            id: "1BB2020000000900"
+            title: "Paso entre escombros"
+            description: ["Prepara botas y luz para recorrer calles sin suministro eléctrico.","","Pago previsto: 8 € (pendiente de habilitar)."]
+            x: 4.0d
+            y: -2.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000400"]
+            
+            tasks: [{ id: "1BB2020000000910", type:"item", item:"minecraft:iron_boots", count:1L, consume_items:false }, { id: "1BB2020000000911", type:"item", item:"minecraft:torch", count:12L, consume_items:false }]
+            rewards: [{ id:"1BB2020000000920", type:"item", item:"minecraft:cooked_beef", count:5, team_reward:false }]
+        }
+        {
+            id: "1BB2020000001000"
+            title: "Despensa abastecida"
+            description: ["Entrega trigo y pan para mantener el refugio operativo.","","Pago previsto: 12 € (pendiente de habilitar)."]
+            x: -2.0d
+            y: -4.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000500","1BB2020000000600"]
+            
+            tasks: [{ id: "1BB2020000001010", type:"item", item:"minecraft:wheat", count:12L, consume_items:true }, { id: "1BB2020000001011", type:"item", item:"minecraft:bread", count:6L, consume_items:true }]
+            rewards: [{ id:"1BB2020000001020", type:"item", item:"minecraft:golden_carrot", count:6, team_reward:false }]
+        }
+        {
+            id: "1BB2020000001100"
+            title: "Turno de guardia"
+            description: ["Despeja a los zombis antes del relevo.","","Pago previsto: 15 € (pendiente de habilitar)."]
+            x: 2.0d
+            y: -4.0d
+            shape: "circle"
+            size: 1.0d
+            dependencies: ["1BB2020000000800","1BB2020000000900"]
+            
+            tasks: [{ id: "1BB2020000001110", type:"kill", entity:"minecraft:zombie", value:12L }]
+            rewards: [{ id:"1BB2020000001120", type:"item", item:"minecraft:golden_apple", count:1, team_reward:false }]
+        }
+        {
+            id: "1BB2020000001200"
+            title: "Refugio operativo"
+            description: ["Entrega un lote médico y comida de reserva para una expedición larga.","","Pago previsto: 20 € (pendiente de habilitar)."]
+            x: 0.0d
+            y: -6.0d
+            shape: "diamond"
+            size: 1.45d
+            dependencies: ["1BB2020000000700","1BB2020000001000","1BB2020000001100"]
+            
+            tasks: [{ id: "1BB2020000001210", type:"item", item:"firstaid:bandage", count:6L, consume_items:true }, { id: "1BB2020000001211", type:"item", item:"minecraft:cooked_beef", count:6L, consume_items:true }]
+            rewards: [{ id:"1BB2020000001220", type:"item", item:"minecraft:golden_apple", count:2, team_reward:false }]
+        }
+    ]
+}
