@@ -1,4 +1,12 @@
 ﻿$ErrorActionPreference = 'Stop'
+
+function Get-LauncherFileHash([string]$LiteralPath) {
+    $stream = [IO.File]::OpenRead($LiteralPath)
+    $algorithm = [Security.Cryptography.SHA256]::Create()
+    try { return @{Hash=[BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-','')} }
+    finally { $algorithm.Dispose(); $stream.Dispose() }
+}
+
 $launcher = Join-Path $PSScriptRoot 'Valystria.ps1'
 $settings = Join-Path $PSScriptRoot 'actualizaciones.json'
 Add-Type -AssemblyName System.Windows.Forms
@@ -54,7 +62,7 @@ $temporary = $null
 try {
     $source = (Get-Content -LiteralPath $settings -Raw | ConvertFrom-Json).origen
     if ($source) {
-        $cache = Join-Path $env:LOCALAPPDATA 'ValystriaOutbreak\actualizaciones/v19'
+        $cache = Join-Path $env:LOCALAPPDATA 'ValystriaOutbreak\actualizaciones/v20'
         $sha = [Security.Cryptography.SHA256]::Create()
         try {
             $key = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($source))).Replace('-','')
@@ -72,7 +80,7 @@ try {
             if (Test-Path -LiteralPath $stampFile) {
                 try { $stamp = Get-Content -LiteralPath $stampFile -Raw | ConvertFrom-Json } catch {}
             }
-            if ($stamp.tag -and $stamp.hash -eq (Get-FileHash -LiteralPath $launcher).Hash) {
+            if ($stamp.tag -and $stamp.hash -eq (Get-LauncherFileHash -LiteralPath $launcher).Hash) {
                 $headers = Invoke-WebRequest -Method Head -Uri $source -UseBasicParsing -TimeoutSec 8 -MaximumRedirection 0
                 $unchanged = $stamp.tag -ceq [string]$headers.Headers['ETag']
             }
@@ -81,23 +89,23 @@ try {
                 $remoteTag = [string]$response.Headers['ETag']
             }
         } elseif ([IO.Path]::IsPathRooted($source)) {
-            $unchanged = (Get-FileHash $source).Hash -eq (Get-FileHash $launcher).Hash
+            $unchanged = (Get-LauncherFileHash $source).Hash -eq (Get-LauncherFileHash $launcher).Hash
             if (!$unchanged) { [IO.File]::Copy($source,$temporary) }
         } else { throw 'El origen debe ser una URL HTTPS directa o una ruta absoluta.' }
         if (!$unchanged) {
             $errorsFound = $null
             $ast = [Management.Automation.Language.Parser]::ParseFile($temporary,[ref]$null,[ref]$errorsFound)
             $packSync = $ast.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Sync-Pack'}, $true)
-            if (!$ast.Extent.Text.Contains('# Interfaz Valystria 19') -or !$packSync -or $errorsFound.Count -or !$ast.EndBlock.Statements.Count -or $ast.Extent.Text.TrimStart().StartsWith('<')) {
+            if (!$ast.Extent.Text.Contains('# Interfaz Valystria 20') -or !$packSync -or $errorsFound.Count -or !$ast.EndBlock.Statements.Count -or $ast.Extent.Text.TrimStart().StartsWith('<')) {
                 throw 'El archivo recibido no es un launcher valido.'
             }
-            if ((Get-FileHash -LiteralPath $temporary).Hash -ne (Get-FileHash -LiteralPath $launcher).Hash) {
+            if ((Get-LauncherFileHash -LiteralPath $temporary).Hash -ne (Get-LauncherFileHash -LiteralPath $launcher).Hash) {
                 if ([IO.File]::Exists($installed)) { [IO.File]::Replace($temporary,$installed,($installed + '.bak')) }
                 else { [IO.File]::Move($temporary,$installed) }
                 $launcher = $installed
             }
             if ($remoteTag) {
-                @{tag=$remoteTag;hash=(Get-FileHash -LiteralPath $launcher).Hash} | ConvertTo-Json | Set-Content -LiteralPath $stampFile -Encoding UTF8
+                @{tag=$remoteTag;hash=(Get-LauncherFileHash -LiteralPath $launcher).Hash} | ConvertTo-Json | Set-Content -LiteralPath $stampFile -Encoding UTF8
             }
         }
     }

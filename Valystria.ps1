@@ -11,7 +11,16 @@
 # Interfaz Valystria 17
 # Interfaz Valystria 18
 # Interfaz Valystria 19
+# Interfaz Valystria 20
 $ErrorActionPreference = 'Stop'
+
+function Get-LauncherFileHash([string]$LiteralPath) {
+    $stream = [IO.File]::OpenRead($LiteralPath)
+    $algorithm = [Security.Cryptography.SHA256]::Create()
+    try { return @{Hash=[BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-','')} }
+    finally { $algorithm.Dispose(); $stream.Dispose() }
+}
+
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName Microsoft.VisualBasic
@@ -31,29 +40,31 @@ $resourceHashes = @{
 function Get-InterfaceResource([string]$name) {
     $expected = $resourceHashes[$name]
     $embedded = Join-Path $LauncherDirectory $name
-    if ((Test-Path -LiteralPath $embedded) -and $expected -contains (Get-FileHash -LiteralPath $embedded).Hash) { return $embedded }
+    if ((Test-Path -LiteralPath $embedded) -and $expected -contains (Get-LauncherFileHash -LiteralPath $embedded).Hash) { return $embedded }
     $cache = Join-Path $settingsDir "interfaz/$resourceRevision"
     [void][IO.Directory]::CreateDirectory($cache)
     $target = Join-Path $cache $name
-    if ((Test-Path -LiteralPath $target) -and $expected -contains (Get-FileHash -LiteralPath $target).Hash) { return $target }
+    if ((Test-Path -LiteralPath $target) -and $expected -contains (Get-LauncherFileHash -LiteralPath $target).Hash) { return $target }
     $temp = Join-Path $cache ([guid]::NewGuid().ToString())
     try {
         Invoke-WebRequest "https://raw.githubusercontent.com/TheNacht/Launcher-Valystria/$resourceRevision/$name" -UseBasicParsing -OutFile $temp -TimeoutSec 45
-        if ($expected -notcontains (Get-FileHash -LiteralPath $temp).Hash) { throw "Descarga incompleta de $name" }
+        if ($expected -notcontains (Get-LauncherFileHash -LiteralPath $temp).Hash) { throw "Descarga incompleta de $name" }
         try { [IO.File]::Move($temp,$target) }
         catch [IO.IOException] {
             if (!(Test-Path -LiteralPath $target)) { throw }
-            if ($expected -notcontains (Get-FileHash -LiteralPath $target).Hash) { [IO.File]::Replace($temp,$target,$null) }
+            if ($expected -notcontains (Get-LauncherFileHash -LiteralPath $target).Hash) { [IO.File]::Replace($temp,$target,($temp+'.bak')) }
         }
         return $target
-    } finally { if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) } }
+    } finally { if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }; [IO.File]::Delete($temp+'.bak') }
 }
 $settingsFile = Join-Path $settingsDir 'juego.json'
-$config = @{ carpeta=''; forge=''; cliente=''; local=$false; nombre=''; ramGB=2 }
+$config = @{ carpeta=''; forge=''; cliente=''; local=$true; nombre=''; ramGB=2; width=1280; height=720; language='es_es'; guiScale=0; fullscreen=$false }
 if (Test-Path $settingsFile) {
     $saved = Get-Content $settingsFile -Raw | ConvertFrom-Json
-    foreach ($key in @($config.Keys)) { $config[$key] = $saved.$key }
+    foreach ($key in @($config.Keys)) { if ($null -ne $saved.$key) { $config[$key] = $saved.$key } }
 }
+$config.cliente = (Get-Content -LiteralPath (Join-Path $LauncherDirectory 'actualizaciones.json') -Raw | ConvertFrom-Json).microsoftClientId
+if (!$config.cliente) { $config.cliente = 'fbf46499-3b2e-4223-9ec0-cf4fe855fe31' }
 $config.carpeta = Join-Path $settingsDir 'Modpack'
 [void][IO.Directory]::CreateDirectory((Join-Path $config.carpeta 'mods'))
 Add-Type -Namespace Valystria -Name Taskbar -MemberDefinition @"
@@ -315,7 +326,7 @@ $nameBox.Add_GotFocus({$nameFrame.Invalidate()})
 $nameBox.Add_LostFocus({$nameFrame.Invalidate()})
 $form.Add_FormClosing({
     $config.nombre = $nameBox.Text
-    $config.local = $true
+    if (!$script:webReady) { $config.local = $true }
     $tmp = Join-Path $settingsDir ([guid]::NewGuid().ToString()+'.json')
     try {
         $config | ConvertTo-Json | Set-Content -LiteralPath $tmp -Encoding UTF8 -ErrorAction Stop
@@ -493,16 +504,152 @@ $launchBar.AccessibleName = 'Preparación de Minecraft'
 $form.Controls.Add($launchBar)
 $launchBar.Visible = $launchLabel.Visible = $false
 $launchStages = @('Comprobando el modpack…','Preparando Python…','Comprobando dependencias…','Preparando Minecraft y Java…','Comprobando Forge…','Abriendo Minecraft…')
+$webRevision = '20'
+$webHashes = @{
+    'Muestra Valystria.html' = '9553BF5F87FD905AC487BFBAD87F948B6BFE36199C2B9C1D50FA635371149205'
+    'OutbreakWebView.cs' = 'DF724EEEB8BD71FDB0944B05C6BEE0899E902BF4A30013B3604BF306B480EAA5'
+    'outbreak-eclipse.png' = '707A8BB1AB4DA586F7078F776BA6D36383E0F388701E10C2C0324DAF398CC94C'
+    'outbreak-trailer.mp4' = '95E72190D5EE53AA0D4EF86C67FFD8EF27F03B5C95087AC7E4102066A12378FA'
+    'logo-outbreak.png' = '28BF2B8876A2FA3A7F55EBE8594BB5F9F9A3B50CE17BEF40B56D95F6A8493218'
+    'zombies.png' = 'FEC27ED6EEE66769D234FB59E9816951E19EE9EA5A51F32F6D376FCFE9EBBFE7'
+    'default-player.png' = '090DA8D92C9F54FCBEA87E6A2FB94125604A5A92A9ED6A52C10EE61C3B84BB79'
+    'Microsoft.Web.WebView2.Core.dll' = '88A3B62F45225A811CDB85DF6DFD95C2BFF9A0E43E3B04F813B125EACA56CC9F'
+    'Microsoft.Web.WebView2.WinForms.dll' = '29FC954C3FDE1749817D158F3DD5EBE9EFD3B3CE9708D86092FB1E9F023A1CB0'
+    'WebView2Loader.dll' = '462B36FD1BE6CA9F7563466A89E57C41EF4A4DEF3E0A84FA885D203AEA4A3AAF'
+}
+function Save-LauncherSettings {
+    $tmp = Join-Path $settingsDir ([guid]::NewGuid().ToString()+'.json')
+    try {
+        $config | ConvertTo-Json | Set-Content -LiteralPath $tmp -Encoding UTF8
+        if ([IO.File]::Exists($settingsFile)) { [IO.File]::Replace($tmp,$settingsFile,($settingsFile+'.bak')) }
+        else { [IO.File]::Move($tmp,$settingsFile) }
+    } finally { if ([IO.File]::Exists($tmp)) { [IO.File]::Delete($tmp) } }
+}
+function Send-WebState([hashtable]$message) {
+    if ($script:webView -and !$script:webView.IsDisposed) {
+        $script:webView.Send(($message | ConvertTo-Json -Compress))
+    }
+}
+function Get-WebAssets {
+    $path = Join-Path $settingsDir "interfaz/web-$webRevision"
+    [void][IO.Directory]::CreateDirectory($path)
+    foreach ($name in $webHashes.Keys) {
+        $target = Join-Path $path $name
+        $expected = $webHashes[$name]
+        if ((Test-Path -LiteralPath $target) -and (Get-LauncherFileHash -LiteralPath $target).Hash -eq $expected) { continue }
+        $embedded = Join-Path $LauncherDirectory $name
+        $temp = Join-Path $path ([guid]::NewGuid().ToString())
+        try {
+            if (Test-Path -LiteralPath $embedded) { [IO.File]::Copy($embedded,$temp) }
+            else {
+                $sub = if ($name -like '*WebView2*.dll') { 'WebView2/' } else { '' }
+                $uri = 'https://raw.githubusercontent.com/TheNacht/Launcher-Valystria/main/' + $sub + [uri]::EscapeDataString($name)
+                Invoke-WebRequest $uri -UseBasicParsing -OutFile $temp -TimeoutSec 30 -MaximumRedirection 0
+            }
+            if ((Get-LauncherFileHash -LiteralPath $temp).Hash -ne $expected) { throw "No coincide la versión de $name." }
+            try { [IO.File]::Move($temp,$target) }
+            catch [IO.IOException] {
+                if (![IO.File]::Exists($target)) { throw }
+                if ((Get-LauncherFileHash -LiteralPath $target).Hash -ne $expected) { [IO.File]::Replace($temp,$target,($temp+'.bak')) }
+            }
+        } finally { if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }; [IO.File]::Delete($temp+'.bak') }
+    }
+    return $path
+}
+function Set-WebGameSettings($message) {
+    if ($message.name -is [string] -and $message.name.Length -le 16) { $nameBox.Text = $message.name }
+    $config.nombre = $nameBox.Text.Trim()
+    $config.ramGB = [Math]::Max(1,[Math]::Min($ramLimit,[int]$message.ram))
+    $config.width = [Math]::Max(640,[Math]::Min(7680,[int]$message.width))
+    $config.height = [Math]::Max(360,[Math]::Min(4320,[int]$message.height))
+    $config.guiScale = [Math]::Max(0,[Math]::Min(4,[int]$message.scale))
+    $config.fullscreen = $message.fullscreen -eq $true
+    if ($message.language -in 'es_es','en_us','fr_fr','pt_br') { $config.language = $message.language }
+    $config.local = $message.premium -ne $true
+}
+function Start-WebInterface {
+    try {
+        $assets = Get-WebAssets
+        $core = Join-Path $assets 'Microsoft.Web.WebView2.Core.dll'
+        $winforms = Join-Path $assets 'Microsoft.Web.WebView2.WinForms.dll'
+        Add-Type -Path $core
+        Add-Type -Path $winforms
+        Add-Type -Path (Join-Path $assets 'OutbreakWebView.cs') -ReferencedAssemblies System,System.Core,System.Windows.Forms,System.Drawing,$core,$winforms
+        $form.FormBorderStyle = 'Sizable'
+        $form.MaximizeBox = $true
+        $form.MinimumSize = New-Object Drawing.Size(730,530)
+        $work = [Windows.Forms.Screen]::FromControl($form).WorkingArea
+        $form.ClientSize = [Drawing.Size]::new([Math]::Min(1240,$work.Width-70),[Math]::Min(785,$work.Height-85))
+
+        $script:webView = New-Object OutbreakWebView
+        $webView.Dock = 'Fill'
+        $webView.Visible = $false
+        $form.Controls.Add($webView)
+        $webView.BringToFront()
+        $script:webTimer = New-Object Windows.Forms.Timer
+        $webTimer.Interval = 80
+        $webTimer.Add_Tick({
+            if ($script:webInit.IsFaulted -or ($clock.Elapsed.TotalSeconds - $script:webStart -gt 20 -and !$script:webReady)) {
+                $webTimer.Stop()
+                if ($script:webInit.IsFaulted) { $status.Text = $script:webInit.Exception.GetBaseException().Message }
+                $webView.Dispose()
+                $script:webView = $null
+                $form.FormBorderStyle = 'None'
+                $form.MinimumSize = [Drawing.Size]::Empty
+                $form.ClientSize = [Drawing.Size]::new(936,548)
+
+                return
+            }
+            if (!$script:webInit.IsCompleted) { return }
+            while ($raw = $webView.ReadMessage()) {
+                $request = $null
+                try {
+                    $request = $raw | ConvertFrom-Json
+                    if ($request.type -eq 'ready') {
+                        $script:webReady = $true
+                        Send-WebState @{
+                            type='ready'; name=[string]$config.nombre; ram=$config.ramGB; ramLimit=$ramLimit
+                            width=$config.width; height=$config.height; language=$config.language
+                            fullscreen=$config.fullscreen; scale=$config.guiScale; premium=(!$config.local -and $config.cliente)
+                            packError=[string]$script:packError
+                        }
+                        $webView.Visible = $true
+                    } elseif ($request.type -in 'save','play','connect' -and $play.Enabled) {
+                        Set-WebGameSettings $request
+                        if ($request.type -eq 'save') { Save-LauncherSettings }
+                        else {
+                            $script:launchAction = $request.type
+                            $play.PerformClick()
+                        }
+                    }
+                } catch {
+                    Send-WebState @{type='error'; action=[string]$request.type; text=$_.Exception.Message}
+                }
+            }
+        })
+        $form.Add_Shown({
+            $script:webStart = $clock.Elapsed.TotalSeconds
+            $script:webInit = $webView.InitializeAsync($assetsPath,(Join-Path $settingsDir 'perfil-interfaz'))
+            $webTimer.Start()
+        })
+        $script:assetsPath = $assets
+    } catch {
+        $status.Text = "Interfaz web no disponible. $($_.Exception.Message)"
+    }
+}
+
 function Show-LaunchStage([int]$stage) {
     $launchLabel.Text = $launchStages[$stage]
+    Send-WebState @{type='progress'; action=$script:launchAction; text=$launchLabel.Text; step=($stage+1); total=$launchStages.Count}
     $launchFill.Width = [int]($launchBar.Width * ($stage + 1) / $launchStages.Count)
     $launchLabel.Visible = $launchBar.Visible = $true
     $launchBar.Refresh()
     $launchLabel.Refresh()
 }
 $workerCode = {
-    param($settingsDir,$pythonFunction,$engine,$resultFile,$progress)
+    param($settingsDir,$pythonFunction,$engine,$resultFile,$progress,$action)
     $ErrorActionPreference = 'Stop'
+
     Set-Item Function:Get-LauncherPython ([scriptblock]::Create($pythonFunction))
     $python = Get-LauncherPython
     $progress.Stage = 2
@@ -510,7 +657,9 @@ $workerCode = {
     if ($LASTEXITCODE) { throw 'No se pudieron preparar las dependencias de Python.' }
     $env:VALYSTRIA_HOME = $settingsDir
     $env:VALYSTRIA_RESULT = $resultFile
+    $env:VALYSTRIA_ACTION = $action
     $progress.Stage = 3
+    $OutputEncoding = [Text.UTF8Encoding]::new($false)
     $engine | & $python - | ForEach-Object {
         if ($_ -eq 'VALYSTRIA_FORGE') { $progress.Stage = 4 }
         if ($_ -eq 'VALYSTRIA_OPEN') { $progress.Stage = 5 }
@@ -523,16 +672,23 @@ $workerCode = {
 $launchTimer = New-Object Windows.Forms.Timer
 $launchTimer.Interval = 100
 $launchTimer.Add_Tick({
-    Show-LaunchStage $launchProgress.Stage
+    if ($script:lastLaunchStage -ne $launchProgress.Stage) {
+        $script:lastLaunchStage = $launchProgress.Stage
+        Show-LaunchStage $launchProgress.Stage
+    }
     if (!$launchTask.IsCompleted) { return }
     $launchTimer.Stop()
     try {
         [void]$launchWorker.EndInvoke($launchTask)
         if ($launchWorker.HadErrors -and $launchWorker.Streams.Error.Count) { throw $launchWorker.Streams.Error[0] }
-        $form.Close()
+        if ($script:launchAction -eq 'connect') {
+            $premiumName = Get-Content (Join-Path $settingsDir 'perfil-premium.txt') -Raw -Encoding UTF8
+            Send-WebState @{type='connected'; action='connect'; text="Cuenta conectada: $premiumName"}
+        } else { $form.Close() }
     } catch {
         Select-LauncherTab 'Inicio'
         $status.Text = $_.Exception.GetBaseException().Message
+        Send-WebState @{type='error'; action=$script:launchAction; text=$status.Text}
     } finally {
         $launchWorker.Dispose()
         $launchLabel.Visible = $launchBar.Visible = $false
@@ -544,24 +700,26 @@ $play = Add-Button 'JUGAR' 38 426 208 {
     $play.Enabled = $false
     try {
         $config.forge = '47.4.28'
-        $config.local = $true
+        if (!$script:webReady) { $config.local = $true }
         $config.nombre = $nameBox.Text.Trim()
-        if ($config.nombre -notmatch '^[A-Za-z0-9_]{3,16}$') { throw 'Usa un nombre de 3 a 16 caracteres con letras, numeros o guion bajo.' }
+        if ($config.local -and $config.nombre -notmatch '^[A-Za-z0-9_]{3,16}$') { throw 'Usa un nombre de 3 a 16 caracteres con letras, numeros o guion bajo.' }
         Select-LauncherTab 'Inicio'
         Show-LaunchStage 0
-        if (!$script:packReady) { Sync-Pack; $script:packReady = $true }
-        $config | ConvertTo-Json | Set-Content $settingsFile -Encoding UTF8
+        if ($script:launchAction -ne 'connect' -and !$script:packReady) { Sync-Pack; $script:packReady = $true }
+        Save-LauncherSettings
         $status.Text = ''
         Show-LaunchStage 1
+        $script:lastLaunchStage = 1
         $script:launchProgress = [hashtable]::Synchronized(@{Stage=1})
         $script:launchResult = Join-Path $settingsDir ('inicio-' + [guid]::NewGuid() + '.txt')
         $script:launchWorker = [PowerShell]::Create()
-        [void]$launchWorker.AddScript($workerCode.ToString()).AddArgument($settingsDir).AddArgument(${function:Get-LauncherPython}.ToString()).AddArgument($engine).AddArgument($launchResult).AddArgument($launchProgress)
+        [void]$launchWorker.AddScript($workerCode.ToString()).AddArgument($settingsDir).AddArgument(${function:Get-LauncherPython}.ToString()).AddArgument($engine).AddArgument($launchResult).AddArgument($launchProgress).AddArgument([string]$script:launchAction)
         $script:launchTask = $launchWorker.BeginInvoke()
         $launchTimer.Start()
     } catch {
         Select-LauncherTab 'Inicio'
         $status.Text = $_.Exception.Message
+        Send-WebState @{type='error'; action=$script:launchAction; text=$status.Text}
         $launchLabel.Visible = $launchBar.Visible = $false
         $play.Enabled = $true
     }
@@ -612,10 +770,27 @@ def account(client):
     keyring.set_password(service, client, data["refresh_token"])
     return data
 
+def save_game_options(game, config):
+    path = game / "options.txt"
+    values = {"lang": config["language"], "guiScale": str(config["guiScale"]),
+              "fullscreen": str(config["fullscreen"]).lower()}
+    existing = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    lines = [line for line in existing if line.partition(":")[0] not in values]
+    lines.extend(key + ":" + value for key, value in values.items())
+    temp = path.with_name("options.valystria.tmp")
+    temp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    temp.replace(path)
+
 def start():
     home = Path(os.environ["VALYSTRIA_HOME"])
     config = json.loads((home / "juego.json").read_text(encoding="utf-8-sig"))
     game = Path(config["carpeta"])
+    if os.environ.get("VALYSTRIA_ACTION") == "connect":
+        if not config.get("cliente"):
+            raise RuntimeError("El acceso Microsoft todavía no está configurado.")
+        user = account(config["cliente"])
+        (home / "perfil-premium.txt").write_text(user["name"], encoding="utf-8")
+        return
     runtime = home / "minecraft"
     runtime.mkdir(exist_ok=True)
     version = "1.20.1"
@@ -635,8 +810,12 @@ def start():
     else:
         user = account(config["cliente"])
         (home / "perfil-premium.txt").write_text(user["name"], encoding="utf-8")
+    save_game_options(game, config)
     options = dict(username=user["name"], uuid=user["id"], token=user["access_token"],
                    gameDirectory=str(game), executablePath=java, launcherName="Valystria",
+                   customResolution=not config.get("fullscreen", False),
+                   resolutionWidth=str(config.get("width", 1280)),
+                   resolutionHeight=str(config.get("height", 720)),
                    jvmArguments=["-Xmx%dG" % int(config["ramGB"])])
     print("VALYSTRIA_OPEN", flush=True)
     command = mc.command.get_minecraft_command(version, str(runtime), options)
@@ -742,12 +921,16 @@ if ($splash) {
     $splash.Refresh()
 }
     try { Sync-Pack; $script:packReady = $true } catch { $status.Text = $_.Exception.Message }
+$script:packError = if (!$script:packReady) { $status.Text }
+if ($splash) { $loading.Text = 'Cargando la interfaz…'; $splash.Refresh() }
+Start-WebInterface
 if ($splash) { $splash.Close() }
 $watcher.EnableRaisingEvents = $true
 try { [void]$form.ShowDialog() } finally { $watcher.Dispose() }
 $skinDelay.Dispose();$fonts.Dispose();$ambient.Dispose()
 $rain.Image = $null
 
+if ($script:webTimer) { $webTimer.Dispose() }
 $launchTimer.Dispose()
 $timer.Dispose()
 $form.Dispose()

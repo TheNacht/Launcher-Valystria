@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'none'; object-src 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valystria Outbreak · Muestra</title>
+<style>
+:root{color-scheme:dark;--base:#121014;--tile:#1c171d;--line:#352832;--ink:#f8edf0;--muted:#c0adb8;--hot:#ff655e}*{box-sizing:border-box}body{margin:0;background:#0c0a0d;color:var(--ink);font:15px "Segoe UI",system-ui,sans-serif;min-height:100vh;padding:clamp(0px,3vw,40px);display:grid;place-items:center}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #ffb493;outline-offset:4px}[hidden]{display:none!important}.app{width:min(1180px,100%);background:var(--base);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 80px #000a}.top{height:64px;padding:0 23px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.brand,.account{display:flex;align-items:center;gap:10px}.brand img{width:37px;height:37px;object-fit:contain}.brand strong{letter-spacing:.17em;font-size:13px}.account{border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--tile);padding:7px 12px}.account b{color:var(--hot)}.layout{display:grid;grid-template-columns:172px minmax(0,1fr);min-height:620px}nav{border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:6px;background:#171319}nav button{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:11px 12px;text-align:left;white-space:nowrap}nav span{display:inline-block;width:25px;color:var(--hot);font-size:17px}nav button:hover,.account:hover{background:#292027}nav [aria-current=page]{background:#302026;color:#fff;border-color:#553039}nav button:last-child{margin-top:auto}main{padding:23px;min-width:0}.section:not([hidden]){animation:enter .25s ease-out}@keyframes enter{from{opacity:.55;transform:translateY(5px)}}.hero{position:relative;display:flex;align-items:flex-end;min-height:360px;overflow:hidden;border-radius:14px;border:1px solid #543039;background:linear-gradient(90deg,#170b10 5%,#1d0d14d9 27%,#310c1733 78%),linear-gradient(0deg,#180b12a8,transparent 55%),url('outbreak-eclipse.png') center 38%/cover}.hero-content{padding:clamp(20px,4vw,42px);max-width:510px}.kicker{color:#ffb599;font-size:12px;letter-spacing:.19em;font-weight:800}.hero h1{font-family:"Segoe UI Black",system-ui,sans-serif;font-size:clamp(43px,7.5vw,96px);line-height:.92;letter-spacing:-.065em;margin:7px 0 12px;color:#ffe4d4;text-shadow:0 5px 25px #17070c}.hero p{margin:0 0 23px;color:#f5c9c1}.play{background:linear-gradient(108deg,#a8233a,#ea534d,#a8233a);background-size:200% 100%;color:white;border:1px solid #ff8275;border-radius:8px;padding:12px 24px;font-weight:800;min-width:162px;transition:background-position .35s,transform .2s}.play:hover{background-position:100% 0;transform:translateY(-2px)}.play:disabled{opacity:.7;cursor:wait}.launch{margin-top:12px;font-size:13px}.launch progress{display:block;width:min(260px,100%);height:7px;accent-color:var(--hot);margin-top:8px}.section h2{font-size:21px;margin:23px 0 12px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{padding:18px;background:var(--tile);border:1px solid var(--line);border-radius:11px}.tile p{margin:7px 0 0;color:var(--muted);line-height:1.45}.shortcut{display:flex;align-items:center;justify-content:space-between;text-align:left;color:inherit;width:100%}.shortcut:hover{border-color:#87404a}.shortcut i{color:var(--hot);font-style:normal;font-size:21px;margin-left:10px}.settings{max-width:570px}.settings label{font-weight:700}.range-title{display:flex;align-items:center;justify-content:space-between;gap:12px}output{font-size:26px;color:#ffb599;font-weight:800}input[type=range]{width:100%;margin:20px 0 5px;accent-color:var(--hot);cursor:pointer}.limits{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.settings p{margin-top:17px}input[type=text]{display:block;width:min(100%,320px);margin:9px 0;padding:11px 12px;border:1px solid #73424e;border-radius:7px;background:#140e13;color:var(--ink)}@media(max-width:730px){body{padding:0;display:block}.app{border-radius:0;min-height:100vh}.layout{grid-template-columns:1fr;min-height:auto}nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{padding:8px;font-size:13px}nav span{width:17px}main{padding:13px}.hero{min-height:320px;background-position:58% center}.top{padding:0 13px}.tile{padding:12px}}@media(max-width:420px){.cards{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>
+.social-grid{display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:14px}.social-grid .hero h1{font-size:clamp(40px,5.4vw,76px)}.social{background:#1a151b;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.social h2{margin:0;font-size:16px}.social header,.row,.account-actions{display:flex;align-items:center;gap:10px}.social header,.row{justify-content:space-between}.muted,small{color:var(--muted)}.section .friend-list{list-style:none;padding:0;margin:12px 0}.friend{display:grid;grid-template-columns:30px minmax(0,1fr);gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.friend strong{overflow-wrap:anywhere}.friend small{display:block}.face{display:grid;place-items:center;border-radius:8px;background:#4c2934;width:30px;height:30px;font-weight:800}.online{color:#99d7ab}.soft{background:#291e27;border:1px solid #573643;border-radius:8px;padding:8px 11px;color:var(--ink)}.soft:hover,.soft[aria-pressed=true]{border-color:var(--hot);background:#46232d}.social input[type=text]{width:100%;margin:6px 0}.social form label{display:block;margin-top:14px}.profile-hero{min-height:176px;padding:24px;border-radius:13px;border:1px solid #543039;background:linear-gradient(90deg,#140c13f0,#18091045),url('zombies.png') center 27%/cover;display:flex;align-items:end}.profile-hero h2{font-size:38px;margin:2px 0}.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}.profile-grid h3,.settings h3{margin:0 0 12px}.account-actions{flex-wrap:wrap;margin-top:12px}.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin:12px 0}.skin-card{display:grid;place-items:center;gap:7px;min-width:0}.skin-card span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.skin-face{width:48px;height:48px;background-color:#472d3a;background-size:384px;background-position:-48px -48px;image-rendering:pixelated;border-radius:5px}.switches{margin-top:12px}.switches label{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px solid var(--line)}.switches label:last-child{border-bottom:0}.switches input{accent-color:var(--hot)}.app.compact .hero{min-height:285px}.app.still *{animation:none!important;transition:none!important}.app.still .play:hover{transform:none}@media(max-width:1000px){.social-grid{grid-template-columns:minmax(0,1fr)}.social-grid .hero h1{font-size:clamp(39px,8vw,80px)}.social-grid .hero{min-height:310px}.social{grid-row:2}}@media(max-width:600px){.profile-grid{grid-template-columns:1fr}}
+</style>
+<style>
+.hero-motion{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#170b10f0 1%,#1d0d14b8 36%,transparent 75%),linear-gradient(0deg,#170b1070,transparent 65%);pointer-events:none}.hero-content{position:relative;z-index:1;width:100%;min-width:0}.hero h1{font-size:clamp(28px,8vw,76px);overflow-wrap:anywhere}.app.still .hero-motion{display:none}.cards{grid-template-columns:1fr}.skin-stage{height:237px;display:grid;place-items:center;perspective:650px;background:radial-gradient(ellipse at 50% 70%,#47242f 0%,#251820 48%,#161217 83%);border-radius:10px;border:1px solid #49313c;margin:12px 0}.skin-model{width:64px;height:128px;position:relative;transform-style:preserve-3d;transform:rotateX(-9deg) rotateY(var(--angle,-32deg)) scale(1.25)}.skin-part{position:absolute;transform-style:preserve-3d}.skin-part i{position:absolute;display:block;backface-visibility:hidden;image-rendering:pixelated}.skin-part i::after{content:'';position:absolute;inset:0;background:var(--shade,transparent)}.skin-turn{display:block;color:var(--muted);font-size:13px}.skin-turn input{margin:6px 0 0}.skins{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}.settings-tabs{display:flex;gap:8px;margin:0 0 14px}.settings{max-width:690px}.setting-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,185px);align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.setting-row select,.setting-row input[type=number]{width:100%;background:#1b131a;color:var(--ink);padding:8px;border:1px solid #69404d;border-radius:7px}.dimensions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.dimensions input{margin-top:5px}.dimensions .setting-row{display:block}.settings-tabs button{flex:0 1 auto}@media(max-width:430px){.setting-row{grid-template-columns:1fr}.dimensions .setting-row{min-width:0}}@media(prefers-reduced-motion:reduce){.hero-motion{display:none}}
+</style><style>
+/* The same materials and lighting tie together every panel. */
+:root{--line:#4a3039;--tile:#211820;--hot:#ff776a}
+body{background:radial-gradient(ellipse at 20% 12%,#31151d,transparent 48%),radial-gradient(ellipse at 90% 80%,#22121d,transparent 40%),#0c090e}
+.app{background:radial-gradient(ellipse at 73% -10%,#28151e 0%,transparent 59%),var(--base);box-shadow:0 30px 90px #000b,0 0 54px #b33b3920;border-color:#71404c}
+.top{position:relative;background:linear-gradient(105deg,#24141d,#170f17 65%);border-bottom-color:#633647}
+.top::after{content:"";position:absolute;bottom:-1px;left:0;width:36%;height:1px;background:linear-gradient(90deg,transparent,#fb725c,transparent);animation:header-sweep 7s ease-in-out infinite;pointer-events:none}
+@keyframes header-sweep{0%,100%{transform:translateX(-40%);opacity:.3}50%{transform:translateX(150%);opacity:1}}
+.brand img{filter:drop-shadow(0 0 9px #d64b4656);animation:emblem-float 4s ease-in-out infinite}
+@keyframes emblem-float{50%{transform:translateY(-3px);filter:drop-shadow(0 0 12px #ff694b91)}}
+nav{background:linear-gradient(145deg,#221720,#151118 70%);position:relative}
+nav button,.soft,.account,.shortcut,select,input[type=text],input[type=number]{transition:background .22s,border-color .22s,box-shadow .22s,transform .22s}
+nav button{position:relative;overflow:hidden}
+nav button:hover,.soft:hover,.account:hover,.shortcut:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0004}
+nav [aria-current=page]{background:linear-gradient(100deg,#522633,#2c1c27);border-color:#8c4750;box-shadow:inset 3px 0 #f57b65,0 4px 15px #0003}
+nav [aria-current=page] span{filter:drop-shadow(0 0 5px #ff6d62)}
+.tile,.social{position:relative;background:linear-gradient(145deg,#2a1c26,#1b151d 64%);box-shadow:inset 0 1px #ffb8a117,0 8px 24px #0003}
+.tile::before,.social::before{content:"";position:absolute;top:-1px;left:14px;width:55px;height:2px;pointer-events:none;background:linear-gradient(90deg,#ff876b,#9d434b,transparent)}
+.tile h3,.social h2{color:#ffe4da}.tile strong{color:#ffe7dd}
+.account b,.friend .online{filter:drop-shadow(0 0 4px currentColor)}
+.account b{animation:status-pulse 3s ease-in-out infinite}
+@keyframes status-pulse{50%{opacity:.48}}
+.face{background:linear-gradient(135deg,#693141,#321d2b);border:1px solid #744051}
+.hero,.profile-hero{box-shadow:inset 0 0 32px #1906115e,0 12px 26px #0005;border-color:#85404c}
+.hero h1{color:#ffe0cf;background:linear-gradient(105deg,#ffab89 15%,#fff1db 38%,#fb8d75 58%,#ffe3ce 82%);background-size:240% 100%;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 5px 18px #18040e);animation:title-light 7s ease-in-out infinite}
+@keyframes title-light{50%{background-position:100% 0}}
+.play{box-shadow:0 5px 26px #f44c4c55;animation:button-light 4s ease-in-out infinite}
+@keyframes button-light{50%{box-shadow:0 6px 26px #f44c4c83}}
+.profile-hero{position:relative;overflow:hidden;background-size:auto,cover;animation:profile-drift 14s ease-in-out infinite}
+@keyframes profile-drift{50%{background-position:center,center 35%}}
+.profile-hero::after,.settings-banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 12px,#ff928d0d 12px 13px);mask-image:linear-gradient(90deg,transparent 45%,black)}
+.skin-stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 80%,#663643 0%,#2f1c2b 53%,#1a121e 83%)}
+.skin-stage::before{content:"";position:absolute;top:50%;left:50%;width:164px;height:164px;margin:-82px;border:1px dashed #e98e766e;border-radius:50%;animation:armory-ring 22s linear infinite;pointer-events:none}
+@keyframes armory-ring{to{transform:rotate(360deg)}}
+.skin-stage::after{content:"";position:absolute;bottom:17px;left:calc(50% - 45px);width:90px;height:9px;border-radius:50%;background:#ff6c6855;filter:blur(6px);pointer-events:none}
+.skin-model{z-index:1;transition:transform .13s ease-out}
+.skin-card{background:linear-gradient(160deg,#392430,#221821)}
+.skin-card[aria-pressed=true]{box-shadow:0 0 16px #ea5c5838,inset 0 0 0 1px #ff756560}
+input[type=file]{max-width:100%;margin-top:5px;color:var(--muted)}
+input::file-selector-button{margin-right:8px;background:#4b2733;color:#ffe8db;border:1px solid #8d4650;border-radius:7px;padding:7px 9px;cursor:pointer}
+.settings-banner{position:relative;display:flex;align-items:center;gap:16px;min-height:115px;overflow:hidden;margin-bottom:15px;padding:18px 22px;border:1px solid #824450;border-radius:13px;background:linear-gradient(90deg,#24131dec,#28152399 48%,#43172550),url("zombies.png") center 48%/cover;box-shadow:0 11px 28px #0005}
+.settings-banner h2{margin:0;font-size:clamp(26px,4vw,42px);letter-spacing:-.03em}
+.gear-emblem{width:60px;height:60px;flex:none;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#8d4449,#482532);border:1px solid #ff938064;color:#ffdecb;box-shadow:0 0 22px #ff6b4c40}
+.gear-emblem span{display:block;font-size:32px;animation:gear-turn 18s linear infinite}
+@keyframes gear-turn{to{transform:rotate(360deg)}}
+.settings-tabs{display:grid;grid-template-columns:1fr 1fr;max-width:690px;gap:10px}
+.settings-tabs .soft{min-height:44px;text-align:left;padding-inline:14px}
+.settings-tabs .soft[aria-pressed=true]{background:linear-gradient(105deg,#703541,#3e2330);box-shadow:inset 0 -2px #f47e6c,0 6px 18px #0005}
+.settings:not([hidden]){animation:enter .25s ease-out}
+.settings h3{display:flex;align-items:center;gap:10px}.settings h3::before{content:"";width:9px;height:9px;border-radius:3px;background:#fa7f6d;transform:rotate(45deg);box-shadow:0 0 13px #ef5c5c}
+.setting-row select,.setting-row input[type=number]{background:linear-gradient(145deg,#35232e,#241924)}
+.setting-row select:hover,.setting-row input[type=number]:hover{border-color:#ed786d}
+.range-title{padding:10px 12px;border:1px solid #6f3b48;border-radius:9px;background:linear-gradient(110deg,#38242f,#251923)}
+.range-title output{display:inline-block;border-radius:7px;background:#59313b;padding:3px 10px;white-space:nowrap}
+.switches input[type=checkbox]{appearance:none;position:relative;margin:0;width:38px;height:21px;flex:none;border-radius:20px;background:#392632;border:1px solid #715060;cursor:pointer;transition:background .2s}
+.switches input[type=checkbox]::before{content:"";position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#dcc2cc;transition:transform .2s}
+.switches input:checked{background:#a94750;border-color:#ff8875}
+.switches input:checked::before{transform:translateX(17px);background:#ffe5d8}
+.notes-banner{background:linear-gradient(90deg,#21121dfa,#32172973),url("zombies.png") center 74%/cover}
+@media(max-width:500px){.settings-banner{padding:16px;min-height:90px}.gear-emblem{width:43px;height:43px}.gear-emblem span{font-size:25px}.hero h1{letter-spacing:-.065em}}
+@media(prefers-reduced-motion:reduce){.top::after{animation:none!important}}
+.app.still .top::after{animation:none!important}
+.app.still :is(nav button,.soft,.account,.shortcut):hover{transform:none}
+</style><div class="app">
+<header class="top"><div class="brand"><img src="logo-outbreak.png" alt=""><strong>VALYSTRIA</strong></div><button class="account" data-page="cuenta"><b aria-hidden="true">●</b> <span id="player-chip">Cuenta No Premium</span></button></header>
+<div class="layout">
+<nav aria-label="Launcher"><button data-page="inicio" aria-current="page"><span aria-hidden="true">⌂</span>Inicio</button><button data-page="cuenta"><span aria-hidden="true">◉</span>Cuenta</button><button data-page="notas"><span aria-hidden="true">≡</span>Notas de parche</button><button data-page="ajustes"><span aria-hidden="true">⚙</span>Ajustes</button></nav>
+<main>
+<section id="inicio" class="section"><div class="social-grid">
+<div class="hero"><video class="hero-motion" aria-hidden="true" muted playsinline loop preload="metadata" poster="outbreak-eclipse.png" src="outbreak-trailer.mp4?v=minecraft-planos"></video><div class="hero-content"><div class="kicker">VALYSTRIA</div><h1>OUTBREAK</h1><p>Minecraft 1.20.1 <span aria-hidden="true">/</span> Forge 47.4.28</p><button class="play" id="play">▶ &nbsp; Jugar</button><div class="launch" id="launch" hidden><span id="stage" role="status"></span><progress max="4" value="0" aria-label="Progreso de demostración"></progress></div></div></div>
+<aside class="social" aria-labelledby="friends-title"><header><h2 id="friends-title">Amigos</h2><small id="friends-count"></small></header><p><small id="presence-note">Estados de demostración</small></p><button class="soft" id="only-online" aria-pressed="false">Solo en línea</button><ul class="friend-list" id="friends-list"></ul><form id="friend-form"><label for="friend-name">Añadir amigo</label><input type="text" id="friend-name" maxlength="16" required placeholder="Nombre de jugador"><button class="soft">Añadir</button></form><p role="status" id="friend-status"></p></aside></div><h2>Tu modpack</h2><div class="cards"><button class="tile shortcut" data-page="notas"><span><strong>Notas de parche</strong><p>Consulta los cambios de Outbreak.</p></span><i aria-hidden="true">→</i></button></div>
+</section>
+<section id="cuenta" class="section" hidden>
+<div class="profile-hero"><div><div class="kicker">VALYSTRIA OUTBREAK</div><h2>Cuenta</h2></div></div>
+<div class="profile-grid">
+<div class="tile"><h3>Tipo de cuenta</h3><div class="account-actions"><button class="soft" id="local-mode" aria-pressed="true">Cuenta No Premium</button><button class="soft" id="premium-mode" aria-pressed="false">Microsoft Premium</button></div>
+<div id="local-panel"><label for="player">Nombre de jugador</label><input type="text" id="player" placeholder="Tu nombre en Minecraft" maxlength="16" autocomplete="off"></div>
+<div id="premium-panel" hidden><p>Acceso con una cuenta de Microsoft que tenga Minecraft Java.</p><button class="soft" id="premium-connect">Conectar Microsoft</button><p id="premium-status" role="status"></p></div></div>
+<div class="tile"><h3>Armario de skins</h3><p id="skin-current">Skin activa</p><div class="skin-stage" aria-hidden="true"><div class="skin-model" id="skin-model"></div></div><label class="skin-turn" for="skin-rotation">Girar personaje</label><input type="range" id="skin-rotation" min="-180" max="180" value="-32"><div class="skins" id="skins"></div><label for="skin-file">Añadir skin PNG</label><input id="skin-file" type="file" accept="image/png"><p id="skin-status" role="status"></p></div></div></section>
+<section id="notas" class="section" hidden><header class="settings-banner notes-banner"><div class="gear-emblem" aria-hidden="true"><span>≡</span></div><h2>Notas de parche</h2></header><div class="tile"><strong>Muestra del launcher</strong><p>Nueva pantalla de inicio, navegación lateral y selector de RAM.</p></div></section>
+<section id="ajustes" class="section" hidden>
+<header class="settings-banner"><div class="gear-emblem" aria-hidden="true"><span>⚙</span></div><h2 id="settings-heading">Ajustes</h2></header>
+<div class="settings-tabs" aria-label="Categorías de ajustes">
+<button class="soft" id="launcher-category" aria-controls="launcher-settings" aria-pressed="true">Launcher</button>
+<button class="soft" id="game-category" aria-controls="game-settings" aria-pressed="false">Juego</button></div>
+<div class="tile settings switches" id="launcher-settings"><h3>Ajustes del launcher</h3>
+<div class="setting-row"><label for="launcher-language">Idioma del launcher</label><select id="launcher-language"><option value="es">Español</option><option value="en">English</option></select></div>
+<label>Animaciones<input type="checkbox" id="animations" checked></label>
+<label>Portada compacta<input type="checkbox" id="compact"></label>
+<label>Mostrar amigos en Inicio<input type="checkbox" id="show-friends" checked></label></div>
+<div class="tile settings" id="game-settings" hidden><h3>Ajustes de Minecraft</h3>
+<div class="range-title"><label for="ram">RAM máxima</label><output id="ram-value" for="ram">4 GB</output></div>
+<input type="range" id="ram" min="1" max="15" value="4"><div class="limits" aria-hidden="true"><span>1 GB</span><span>15 GB</span></div>
+<div class="setting-row"><label for="game-language">Idioma del juego</label><select id="game-language"><option value="es_es">Español</option><option value="en_us">English</option><option value="fr_fr">Français</option><option value="pt_br">Português (Brasil)</option></select></div>
+<div class="setting-row"><label for="display-mode">Modo de pantalla</label><select id="display-mode"><option value="window">Ventana</option><option value="fullscreen">Pantalla completa</option></select></div>
+<div class="setting-row"><label for="resolution">Resolución</label><select id="resolution"><option value="1280x720">1280 × 720</option><option value="1600x900">1600 × 900</option><option value="1920x1080">1920 × 1080</option><option value="2560x1440">2560 × 1440</option><option value="custom">Personalizada</option></select></div>
+<div class="dimensions" id="custom-resolution" hidden><div class="setting-row"><label for="window-width">Ancho (px)</label><input id="window-width" type="number" min="640" max="7680" value="1280" required></div><div class="setting-row"><label for="window-height">Alto (px)</label><input id="window-height" type="number" min="360" max="4320" value="720" required></div></div>
+<div class="setting-row"><label for="gui-scale">Tamaño de la interfaz</label><select id="gui-scale"><option value="0">Automático</option><option value="1">Pequeño</option><option value="2">Mediano</option><option value="3">Grande</option><option value="4">Muy grande</option></select></div>
+<p>Estos valores se guardan en la muestra para probar los ajustes.</p></div></section>
+</main></div></div>
+<script>
+const native = window.chrome?.webview;
+const nav = [...document.querySelectorAll('nav button')];
+const sections = [...document.querySelectorAll('.section')];
+document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => {
+  const page = button.dataset.page;
+  sections.forEach(section => { section.hidden = section.id !== page; });
+  nav.forEach(item => item.dataset.page === page ? item.setAttribute('aria-current','page') : item.removeAttribute('aria-current'));
+}));
+const ram = document.querySelector('#ram');
+const ramValue = document.querySelector('#ram-value');
+ram.addEventListener('input', () => {
+  ramValue.textContent = ram.value + ' GB';
+  ram.setAttribute('aria-valuetext', ramValue.textContent);
+});
+const player = document.querySelector('#player');
+player.addEventListener('input', () => {
+  document.querySelector('#player-chip').textContent = player.value.trim() || 'Cuenta No Premium';
+});
+const play = document.querySelector('#play');
+const launch = document.querySelector('#launch');
+const states = ['Comprobando el modpack…','Preparando Minecraft y Java…','Comprobando Forge…','Fin de la demostración'];
+play.addEventListener('click', () => {
+  if (native) return;
+  launch.hidden = false;
+  play.disabled = true;
+  states.forEach((message,index) => setTimeout(() => {
+    launch.querySelector('#stage').textContent = message;
+    launch.querySelector('progress').value = index + 1;
+    if (index === states.length - 1) play.disabled = false;
+  },index * 650));
+});
+
+const app = document.querySelector('.app');
+function readSetting(key, fallback) {
+  try { return JSON.parse(localStorage.getItem('outbreak-demo-' + key)) ?? fallback; }
+  catch { return fallback; }
+}
+function saveSetting(key,value) { try { localStorage.setItem('outbreak-demo-' + key, JSON.stringify(value)); return true; } catch { return false; } }
+for (const [id, update] of Object.entries({
+  animations: value => app.classList.toggle('still', !value),
+  compact: value => app.classList.toggle('compact', value),
+  'show-friends': value => {
+    document.querySelector('.social').hidden = !value;
+    document.querySelector('.social-grid').style.gridTemplateColumns = value ? '' : 'minmax(0,1fr)';
+  }
+})) {
+  const input = document.getElementById(id);
+  input.checked = readSetting(id,input.checked);
+  update(input.checked);
+  input.addEventListener('change', () => { update(input.checked); saveSetting(id,input.checked); });
+}
+ram.value = readSetting('ram',4);
+ram.dispatchEvent(new Event('input'));
+ram.addEventListener('input', () => saveSetting('ram',ram.value));
+player.value = readSetting('player','');
+player.dispatchEvent(new Event('input'));
+player.addEventListener('input', () => saveSetting('player',player.value));
+const exampleFriends = [
+  {name:'Niebla', status:'Jugando Outbreak'},
+  {name:'Cuervo', status:'En línea'},
+  {name:'Bruma', status:''}
+
+];
+const friends = [...(native ? [] : exampleFriends), ...readSetting('friends',[])];
+if (native) document.querySelector('#presence-note').textContent = 'Lista local · presencia no disponible';
+const friendList = document.querySelector('#friends-list');
+const onlyOnline = document.querySelector('#only-online');
+if (native) onlyOnline.hidden = true;
+function renderFriends() {
+  document.querySelector('#friends-count').textContent = native ? '' : friends.filter(friend => friend.status).length + ' en línea';
+  friendList.replaceChildren();
+  for (const friend of friends) {
+    if (!friend.status && onlyOnline.getAttribute('aria-pressed') === 'true') continue;
+    const item = document.createElement('li');
+    item.className = 'friend';
+    const avatar = document.createElement('span');
+    avatar.className = 'face';
+    avatar.setAttribute('aria-hidden','true');
+    avatar.textContent = friend.name[0].toUpperCase();
+    const info = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = friend.name;
+    const state = document.createElement('small');
+    state.className = friend.status ? 'online' : '';
+    state.textContent = friend.status ? '● ' + friend.status : native ? '○ Presencia no disponible' : '○ Desconectado';
+    info.append(name,state);
+    item.append(avatar,info);
+    friendList.append(item);
+  }
+}
+onlyOnline.addEventListener('click', () => { onlyOnline.setAttribute('aria-pressed', onlyOnline.getAttribute('aria-pressed') !== 'true'); renderFriends(); });
+document.querySelector('#friend-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = document.querySelector('#friend-name');
+  const name = input.value.trim();
+  const status = document.querySelector('#friend-status');
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { status.textContent = 'Usa entre 3 y 16 letras, números o guiones bajos.'; return; }
+  if (friends.some(friend => friend.name.toLowerCase() === name.toLowerCase())) { status.textContent = 'Ese jugador ya está en la lista.'; return; }
+  friends.push({name,status:''});
+  saveSetting('friends',friends.slice(native ? 0 : 3));
+  input.value = '';
+  onlyOnline.setAttribute('aria-pressed','false');
+  status.textContent = native ? 'Añadido a tus contactos locales.' : 'Añadido a la lista de prueba.';
+  renderFriends();
+});
+renderFriends();
+for (const mode of ['local','premium']) {
+  document.querySelector('#' + mode + '-mode').addEventListener('click', () => {
+    for (const option of ['local','premium']) {
+      document.querySelector('#' + option + '-mode').setAttribute('aria-pressed',mode === option);
+      document.querySelector('#' + option + '-panel').hidden = mode !== option;
+    }
+  });
+}
+document.querySelector('#premium-connect').addEventListener('click', () => {
+  if (native) return;
+  document.querySelector('#premium-status').textContent = 'La conexión con Microsoft se probará en el launcher cuando Minecraft autorice la aplicación.';
+});
+const skins = [{name:'Predeterminada', image:'default-player.png'}, ...readSetting('skins',[])];
+let activeSkin = Math.min(readSetting('active-skin',0), skins.length - 1);
+const skinGrid = document.querySelector('#skins');
+const skinStatus = document.querySelector('#skin-status');
+function renderSkins() {
+  document.querySelector('#skin-current').textContent = 'Skin activa · ' + skins[activeSkin].name;
+  skinGrid.replaceChildren();
+  skins.forEach((skin,index) => {
+    const card = document.createElement('button');
+    card.className = 'soft skin-card';
+    card.title = skin.name;
+    card.setAttribute('aria-pressed', index === activeSkin);
+    const face = document.createElement('span');
+    face.className = 'skin-face';
+    face.style.backgroundImage = 'url("' + skin.image + '")';
+    const label = document.createElement('span');
+    label.textContent = skin.name;
+    card.append(face,label);
+    card.addEventListener('click', () => {
+      activeSkin = index;
+      saveSetting('active-skin',index);
+      renderSkins();
+      updateModel(skins[activeSkin]);
+      skinGrid.children[index].focus();
+    });
+    skinGrid.append(card);
+  });
+}
+document.querySelector('#skin-file').addEventListener('change', async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    if (file.type !== 'image/png' || file.size > 64 * 1024) throw new Error();
+    const bitmap = await createImageBitmap(file);
+    const valid = bitmap.width === 64 && (bitmap.height === 64 || bitmap.height === 32);
+    bitmap.close();
+    if (!valid) throw new Error();
+    const reader = new FileReader();
+    reader.onerror = () => { skinStatus.textContent = 'No se pudo leer la skin.'; };
+    reader.onload = () => {
+      const skin = {name:file.name.replace(/\.png$/i,''), image:reader.result};
+      if (skins.some(item => item.image === skin.image)) { skinStatus.textContent = 'Esa skin ya está guardada.'; return; }
+      if (!saveSetting('skins',[...skins.slice(1),skin])) { skinStatus.textContent = 'El almacenamiento del navegador está lleno o desactivado.'; return; }
+      skins.push(skin);
+      activeSkin = skins.length - 1;
+      saveSetting('active-skin',activeSkin);
+      skinStatus.textContent = 'Skin guardada en el armario.';
+      renderSkins();
+      updateModel(skins[activeSkin]);
+    };
+    reader.readAsDataURL(file);
+  } catch { skinStatus.textContent = 'Selecciona una skin PNG de 64 × 64 o 64 × 32 píxeles, de hasta 64 KB.'; }
+});
+renderSkins();
+
+for (const category of ['launcher','game']) {
+  document.querySelector('#' + category + '-category').addEventListener('click', () => {
+    for (const item of ['launcher','game']) {
+      document.querySelector('#' + item + '-category').setAttribute('aria-pressed',category === item);
+      document.querySelector('#' + item + '-settings').hidden = category !== item;
+    }
+  });
+}
+for (const id of ['launcher-language','game-language','display-mode','resolution','window-width','window-height','gui-scale']) {
+  const field = document.getElementById(id);
+  field.value = readSetting(id,field.value);
+  field.addEventListener('change', () => {
+    if (field.checkValidity()) saveSetting(id,field.value);
+    else field.value = readSetting(id,field.defaultValue);
+  });
+}
+const resolution = document.querySelector('#resolution');
+function showCustomResolution() { document.querySelector('#custom-resolution').hidden = resolution.value !== 'custom'; }
+resolution.addEventListener('change',showCustomResolution);
+showCustomResolution();
+const locale = document.querySelector('#launcher-language');
+function previewLanguage() {
+  const labels = locale.value === 'en'
+    ? ['Home','Account','Patch notes','Settings','Game']
+    : ['Inicio','Cuenta','Notas de parche','Ajustes','Juego'];
+  nav.forEach((button,index) => { button.lastChild.textContent = labels[index]; });
+  document.querySelector('#settings-heading').textContent = labels[3];
+  document.querySelector('#game-category').textContent = labels[4];
+}
+locale.addEventListener('change',previewLanguage);
+previewLanguage();
+
+const model = document.querySelector('#skin-model');
+const rotation = document.querySelector('#skin-rotation');
+rotation.addEventListener('input', () => model.style.setProperty('--angle',rotation.value + 'deg'));
+function drawSkinModel(skin,textureHeight) {
+  model.replaceChildren();
+  const legacy = textureHeight === 32;
+  const parts = [
+    [16,0,8,8,8,0,0], [16,32,8,12,4,16,16],
+    [0,32,4,12,4,40,16], [48,32,4,12,4,legacy?40:32,legacy?16:48],
+    [16,80,4,12,4,0,16], [32,80,4,12,4,legacy?0:16,legacy?16:48]
+  ];
+  const shades = ['transparent','#0003','#0002','#0003','#fff1','#0004'];
+  for (const [x,y,w,h,d,u,v] of parts) {
+    const part = document.createElement('div');
+    part.className = 'skin-part';
+    Object.assign(part.style,{left:x+'px',top:y+'px',width:4*w+'px',height:4*h+'px'});
+    const faces = [
+      [w,h,u+d,v+d,'translateZ('+2*d+'px)'],
+      [w,h,u+2*d+w,v+d,'rotateY(180deg) translateZ('+2*d+'px)'],
+      [d,h,u+d+w,v+d,'rotateY(90deg) translateZ('+2*w+'px)'],
+      [d,h,u,v+d,'rotateY(-90deg) translateZ('+2*w+'px)'],
+      [w,d,u+d,v,'rotateX(90deg) translateZ('+2*h+'px)'],
+      [w,d,u+d+w,v,'rotateX(-90deg) translateZ('+2*h+'px)']
+    ];
+    faces.forEach(([width,height,tx,ty,transform], index) => {
+      const face = document.createElement('i');
+      Object.assign(face.style,{
+        width:4*width+'px',height:4*height+'px',left:2*(w-width)+'px',top:2*(h-height)+'px',
+        transform,backgroundImage:'url("' + skin.image + '")',backgroundSize:'256px '+4*textureHeight+'px',
+        backgroundPosition:-4*tx+'px '+(-4*ty)+'px'
+      });
+      face.style.setProperty('--shade',shades[index]);
+      part.append(face);
+    });
+    model.append(part);
+  }
+}
+function updateModel(skin) {
+  const texture = new Image();
+  texture.onload = () => { if (skin === skins[activeSkin]) drawSkinModel(skin,texture.naturalHeight); };
+  texture.src = skin.image;
+}
+updateModel(skins[activeSkin]);
+
+const heroVideo = document.querySelector('.hero-motion');
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const heroSection = document.querySelector('#inicio');
+const animationSetting = document.querySelector('#animations');
+function toggleMotion() {
+  if (motionPreference.matches || !animationSetting.checked || heroSection.hidden || document.hidden) {
+    heroVideo.pause();
+  } else {
+    heroVideo.play().catch(() => {});
+  }
+}
+new MutationObserver(toggleMotion).observe(heroSection,{attributes:true,attributeFilter:['hidden']});
+animationSetting.addEventListener('change',toggleMotion);
+motionPreference.addEventListener('change',toggleMotion);
+document.addEventListener('visibilitychange',toggleMotion);
+toggleMotion();
+
+if (native) {
+  const gameFields = ['game-language','display-mode','resolution','window-width','window-height','gui-scale'];
+  function settingsPayload(type) {
+    const values = Object.fromEntries(gameFields.map(id => [id, document.getElementById(id).value]));
+    const resolution = values.resolution === 'custom'
+      ? [values['window-width'], values['window-height']] : values.resolution.split('x');
+    return {type, name:player.value.trim(), ram:Number(ram.value),
+      width:Number(resolution[0]), height:Number(resolution[1]),
+      fullscreen:values['display-mode'] === 'fullscreen', language:values['game-language'],
+      scale:Number(values['gui-scale']), premium:document.querySelector('#premium-mode').getAttribute('aria-pressed') === 'true'};
+  }
+  const launchInfo = launch.querySelector('#stage');
+  const progressBar = launch.querySelector('progress');
+  const connect = document.querySelector('#premium-connect');
+  const connectInfo = document.querySelector('#premium-status');
+  play.addEventListener('click', () => {
+    launch.hidden = false;
+    play.disabled = true;
+    connect.disabled = true;
+    native.postMessage(settingsPayload('play'));
+  });
+  connect.addEventListener('click', () => {
+    connect.disabled = true;
+    play.disabled = true;
+    connectInfo.textContent = 'Preparando el acceso a Microsoft…';
+    native.postMessage(settingsPayload('connect'));
+  });
+  for (const field of [ram, player, ...gameFields.map(id => document.getElementById(id))]) {
+    field.addEventListener('change', () => native.postMessage(settingsPayload('save')));
+  }
+  native.addEventListener('message', event => {
+    const message = event.data;
+    if (message.type === 'ready') {
+      ram.max = message.ramLimit;
+      ram.value = message.ram;
+      ram.dispatchEvent(new Event('input'));
+      document.querySelector('.limits span:last-child').textContent = message.ramLimit + ' GB';
+      player.value = message.name;
+      player.dispatchEvent(new Event('input'));
+      document.getElementById('game-language').value = message.language;
+      document.getElementById('display-mode').value = message.fullscreen ? 'fullscreen' : 'window';
+      document.getElementById('gui-scale').value = message.scale;
+      const size = message.width + 'x' + message.height;
+      const resolution = document.getElementById('resolution');
+      resolution.value = Array.from(resolution.options).some(option => option.value === size) ? size : 'custom';
+      document.getElementById('window-width').value = message.width;
+      document.getElementById('window-height').value = message.height;
+      showCustomResolution();
+      if (message.premium) document.querySelector('#premium-mode').click();
+      if (typeof message.packError === 'string' && message.packError) {
+        launch.hidden = false;
+        launchInfo.textContent = message.packError;
+        progressBar.hidden = true;
+      }
+    }
+    if (message.type === 'progress') {
+      const target = message.action === 'connect' ? connectInfo : launchInfo;
+      target.textContent = message.text;
+      if (message.action !== 'connect') {
+        launch.hidden = false;
+        progressBar.hidden = false;
+        progressBar.max = message.total;
+        progressBar.value = message.step;
+      }
+    }
+    if (message.type === 'error' || message.type === 'connected') {
+      const target = message.action === 'connect' ? connectInfo : launchInfo;
+      target.textContent = message.text;
+      progressBar.hidden = true;
+      play.disabled = false;
+      connect.disabled = false;
+    }
+  });
+  native.postMessage({type:'ready'});
+}
+</script>
+</html>
