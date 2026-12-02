@@ -518,7 +518,7 @@ $launchBar.Visible = $launchLabel.Visible = $false
 $launchStages = @('Comprobando el modpack…','Preparando Python…','Comprobando dependencias…','Preparando Minecraft y Java…','Comprobando Forge…','Abriendo Minecraft…')
 $webRevision = '20'
 $webHashes = @{
-    'Muestra Valystria.html' = '26CC2D597CBFB60ACAF630FFE60489C92DB5CB7F1640E378EB2FECAF74D69C93'
+    'Muestra Valystria.html' = 'F15D5B9F0927DDD6B9B2A37710AD54D262E2023FD0459325B1ADA7D863682100'
     'OutbreakWebView.cs' = 'DF724EEEB8BD71FDB0944B05C6BEE0899E902BF4A30013B3604BF306B480EAA5'
     'outbreak-eclipse.png' = '707A8BB1AB4DA586F7078F776BA6D36383E0F388701E10C2C0324DAF398CC94C'
     'outbreak-trailer.mp4' = '95E72190D5EE53AA0D4EF86C67FFD8EF27F03B5C95087AC7E4102066A12378FA'

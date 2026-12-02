@@ -73,6 +73,14 @@ input::file-selector-button{margin-right:8px;background:#4b2733;color:#ffe8db;bo
 @media(prefers-reduced-motion:reduce){.top::after{animation:none!important}}
 .app.still .top::after{animation:none!important}
 .app.still :is(nav button,.soft,.account,.shortcut):hover{transform:none}
+</style><style>
+.app{border-radius:0}
+.skin-stage{height:285px;cursor:grab;touch-action:pan-y;user-select:none;perspective:620px}
+.skin-stage.is-dragging{cursor:grabbing}
+.skin-stage::before{width:205px;height:205px;margin:-102.5px}
+.skin-stage::after{bottom:25px;left:calc(50% - 53px);width:106px}
+.skin-model{pointer-events:none;transform:rotateX(-16deg) rotateY(var(--angle,-39deg)) scale(1.63)}
+.skin-stage.is-dragging .skin-model{transition:none}
 </style><div class="app">
 <header class="top"><div class="brand"><img src="logo-outbreak.png" alt=""><strong>VALYSTRIA</strong></div><button class="account" data-page="cuenta"><b aria-hidden="true">●</b> <span id="player-chip">Cuenta No Premium</span></button></header>
 <div class="layout">
@@ -88,7 +96,7 @@ input::file-selector-button{margin-right:8px;background:#4b2733;color:#ffe8db;bo
 <div class="tile"><h3>Tipo de cuenta</h3><div class="account-actions"><button class="soft" id="local-mode" aria-pressed="true">Cuenta No Premium</button><button class="soft" id="premium-mode" aria-pressed="false">Microsoft Premium</button></div>
 <div id="local-panel"><label for="player">Nombre de jugador</label><input type="text" id="player" placeholder="Tu nombre en Minecraft" maxlength="16" autocomplete="off"></div>
 <div id="premium-panel" hidden><p>Acceso con una cuenta de Microsoft que tenga Minecraft Java.</p><div class="account-actions"><button class="soft" id="premium-connect">Conectar Microsoft</button><button class="soft" id="premium-logout" hidden>Cerrar sesión</button></div><p id="premium-status" role="status"></p></div></div>
-<div class="tile"><h3>Armario de skins</h3><p id="skin-current">Skin activa</p><div class="skin-stage" aria-hidden="true"><div class="skin-model" id="skin-model"></div></div><label class="skin-turn" for="skin-rotation">Girar personaje</label><input type="range" id="skin-rotation" min="-180" max="180" value="-32"><div class="skins" id="skins"></div><label for="skin-file">Añadir skin PNG</label><input id="skin-file" type="file" accept="image/png"><p id="skin-status" role="status"></p></div></div></section>
+<div class="tile"><h3>Armario de skins</h3><p id="skin-current">Skin activa</p><div class="skin-stage" aria-hidden="true"><div class="skin-model" id="skin-model"></div></div><label class="skin-turn" for="skin-rotation">Girar personaje · arrastra la vista o usa el deslizador</label><input type="range" id="skin-rotation" min="-180" max="179" value="-39"><div class="skins" id="skins"></div><label for="skin-file">Añadir skin PNG</label><input id="skin-file" type="file" accept="image/png"><p id="skin-status" role="status"></p></div></div></section>
 <section id="notas" class="section" hidden><header class="settings-banner notes-banner"><div class="gear-emblem" aria-hidden="true"><span>≡</span></div><h2>Notas de parche</h2></header><div class="tile"><strong>Muestra del launcher</strong><p>Nueva pantalla de inicio, navegación lateral y selector de RAM.</p></div></section>
 <section id="ajustes" class="section" hidden>
 <header class="settings-banner"><div class="gear-emblem" aria-hidden="true"><span>⚙</span></div><h2 id="settings-heading">Ajustes</h2></header>
@@ -320,39 +328,68 @@ previewLanguage();
 
 const model = document.querySelector('#skin-model');
 const rotation = document.querySelector('#skin-rotation');
-rotation.addEventListener('input', () => model.style.setProperty('--angle',rotation.value + 'deg'));
+const skinStage = model.parentElement;
+function rotateSkin(angle) {
+  const wrapped = ((Math.round(angle)+180)%360+360)%360-180;
+  rotation.value = wrapped;
+  model.style.setProperty('--angle', wrapped + 'deg');
+}
+rotateSkin(rotation.value);
+rotation.addEventListener('input', () => rotateSkin(rotation.value));
+let drag = null;
+skinStage.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  drag = {id:event.pointerId,x:event.clientX,angle:Number(rotation.value)};
+  skinStage.setPointerCapture(event.pointerId);
+  skinStage.classList.add('is-dragging');
+});
+skinStage.addEventListener('pointermove', event => {
+  if (drag?.id === event.pointerId) rotateSkin(drag.angle + (event.clientX-drag.x)*1.25);
+});
+skinStage.addEventListener('lostpointercapture', () => {
+  drag = null;
+  skinStage.classList.remove('is-dragging');
+});
 function drawSkinModel(skin,textureHeight) {
   model.replaceChildren();
   const legacy = textureHeight === 32;
   const armWidth = skin.slim && !legacy ? 3 : 4;
   const parts = [
-    [16,0,8,8,8,0,0], [16,32,8,12,4,16,16],
-    [16-4*armWidth,32,armWidth,12,4,40,16], [48,32,armWidth,12,4,legacy?40:32,legacy?16:48],
-    [16,80,4,12,4,0,16], [32,80,4,12,4,legacy?0:16,legacy?16:48]
+    [16,0,8,8,8,0,0,32,0],
+    [16,32,8,12,4,16,16,16,32],
+    [16-4*armWidth,32,armWidth,12,4,40,16,40,32],
+    [48,32,armWidth,12,4,legacy?40:32,legacy?16:48,48,48],
+    [16,80,4,12,4,0,16,0,32],
+    [32,80,4,12,4,legacy?0:16,legacy?16:48,0,48]
   ];
-  const shades = ['transparent','#0003','#0002','#0003','#fff1','#0004'];
-  for (const [x,y,w,h,d,u,v] of parts) {
+  for (const [partIndex,[x,y,w,h,d,u,v,overlayU,overlayV]] of parts.entries()) {
     const part = document.createElement('div');
     part.className = 'skin-part';
     Object.assign(part.style,{left:x+'px',top:y+'px',width:4*w+'px',height:4*h+'px'});
-    const faces = [
-      [w,h,u+d,v+d,'translateZ('+2*d+'px)'],
-      [w,h,u+2*d+w,v+d,'rotateY(180deg) translateZ('+2*d+'px)'],
-      [d,h,u+d+w,v+d,'rotateY(90deg) translateZ('+2*w+'px)'],
-      [d,h,u,v+d,'rotateY(-90deg) translateZ('+2*w+'px)'],
-      [w,d,u+d,v,'rotateX(90deg) translateZ('+2*h+'px)'],
-      [w,d,u+d+w,v,'rotateX(-90deg) translateZ('+2*h+'px)']
-    ];
-    faces.forEach(([width,height,tx,ty,transform], index) => {
-      const face = document.createElement('i');
-      Object.assign(face.style,{
-        width:4*width+'px',height:4*height+'px',left:2*(w-width)+'px',top:2*(h-height)+'px',
-        transform,backgroundImage:'url("' + skin.image + '")',backgroundSize:'256px '+4*textureHeight+'px',
-        backgroundPosition:-4*tx+'px '+(-4*ty)+'px'
-      });
-      face.style.setProperty('--shade',shades[index]);
-      part.append(face);
-    });
+    const layers = [[u,v,0]];
+    if (!legacy || partIndex === 0) layers.push([overlayU,overlayV,partIndex === 0 ? 1.8 : 1]);
+    for (const [column,row,thickness] of layers) {
+      const faces = [
+        [w,h,column+d,row+d,'',2*d,1],
+        [w,h,column+2*d+w,row+d,'rotateY(180deg)',2*d,.75],
+        [d,h,column+d+w,row+d,'rotateY(90deg)',2*w,.72],
+        [d,h,column,row+d,'rotateY(-90deg)',2*w,.66],
+        [w,d,column+d,row,'rotateX(90deg)',2*h,1.12],
+        [w,d,column+d+w,row,'rotateX(-90deg)',2*h,.56]
+      ];
+      for (const [width,height,tx,ty,rotation,depth,brightness] of faces) {
+        const face = document.createElement('i');
+        const expansion = 'scale('+(1+thickness/(2*width))+','+(1+thickness/(2*height))+')';
+        Object.assign(face.style,{
+          width:4*width+'px',height:4*height+'px',left:2*(w-width)+'px',top:2*(h-height)+'px',
+          transform:rotation+' translateZ('+(depth+thickness)+'px) '+expansion,
+          filter:'brightness('+brightness+')',
+          backgroundImage:'url("' + skin.image + '")',backgroundSize:'256px '+4*textureHeight+'px',
+          backgroundPosition:-4*tx+'px '+(-4*ty)+'px'
+        });
+        part.append(face);
+      }
+    }
     model.append(part);
   }
 }
